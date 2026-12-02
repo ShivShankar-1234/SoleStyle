@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Admin Account & Security</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-main-wrapper">
+
+    <!-- Top Header -->
+    <header class="admin-top-header">
+        <div class="header-left-group">
+            <button class="btn-mobile-hamburger" id="btnMobileHamburger" aria-label="Open Navigation">☰</button>
+            <h2 class="admin-header-title">Account Security</h2>
+        </div>
+
+        <div class="header-right-group">
+            <a href="/index.html" class="btn-view-storefront" target="_blank" title="View Store">
+                <span>🏪</span>
+                <span>View Store</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="admin-content-area">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a href="/admin-dashboard.html">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-active">Account Settings</span>
+        </nav>
+
+        <div class="page-title-row">
+            <div>
+                <h1>Super Admin Profile & Access</h1>
+                <p>Manage administrative credentials, change administrator username, and update access passwords.</p>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 960px; margin: 0 auto;">
+            <!-- Card 1: Change Username -->
+            <div class="form-panel-card">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                    <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(2,132,199,0.1); color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                        👤
+                    </div>
+                    <div>
+                        <h3 style="font-size: 17px; font-weight: 800; color: var(--adm-text-main); margin: 0;">Change Username</h3>
+                        <p style="font-size: 13px; color: var(--adm-text-muted); margin: 0;">Update your administrator login identifier</p>
+                    </div>
+                </div>
+
+                <div id="usernameAlertBox" style="display: none; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; font-weight: 600;"></div>
+
+                <form id="usernameForm">
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label class="form-label" for="usernameCurrentPassword">Current Password *</label>
+                        <div style="position: relative;">
+                            <input type="password" id="usernameCurrentPassword" class="form-control" placeholder="Enter current password" required style="padding-right: 42px;">
+                            <button type="button" onclick="togglePassword('usernameCurrentPassword', this)" aria-label="Toggle password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px; color: var(--adm-text-muted);">
+                                👁️
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label class="form-label" for="newUsername">New Admin Username *</label>
+                        <input type="text" id="newUsername" class="form-control" placeholder="Minimum 3 characters" minlength="3" required>
+                    </div>
+
+                    <button type="submit" id="usernameButton" class="btn-action-sm btn-action-primary" style="width: 100%; height: 42px; justify-content: center; font-size: 14px;">
+                        Save Username
+                    </button>
+                </form>
+            </div>
+
+            <!-- Card 2: Change Password -->
+            <div class="form-panel-card">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                    <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(249,115,22,0.1); color: var(--adm-primary); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                        🔒
+                    </div>
+                    <div>
+                        <h3 style="font-size: 17px; font-weight: 800; color: var(--adm-text-main); margin: 0;">Change Password</h3>
+                        <p style="font-size: 13px; color: var(--adm-text-muted); margin: 0;">Enhance your administrator security</p>
+                    </div>
+                </div>
+
+                <div id="passwordAlertBox" style="display: none; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; font-weight: 600;"></div>
+
+                <form id="passwordForm">
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label class="form-label" for="passwordCurrentPassword">Current Password *</label>
+                        <div style="position: relative;">
+                            <input type="password" id="passwordCurrentPassword" class="form-control" placeholder="Enter current password" required style="padding-right: 42px;">
+                            <button type="button" onclick="togglePassword('passwordCurrentPassword', this)" aria-label="Toggle password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px; color: var(--adm-text-muted);">
+                                👁️
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label class="form-label" for="newPassword">New Password *</label>
+                        <div style="position: relative;">
+                            <input type="password" id="newPassword" class="form-control" placeholder="At least 8 characters" minlength="8" required style="padding-right: 42px;">
+                            <button type="button" onclick="togglePassword('newPassword', this)" aria-label="Toggle password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px; color: var(--adm-text-muted);">
+                                👁️
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 24px;">
+                        <label class="form-label" for="confirmPassword">Confirm New Password *</label>
+                        <div style="position: relative;">
+                            <input type="password" id="confirmPassword" class="form-control" placeholder="Re-type new password" required style="padding-right: 42px;">
+                            <button type="button" onclick="togglePassword('confirmPassword', this)" aria-label="Toggle password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; padding: 4px; color: var(--adm-text-muted);">
+                                👁️
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="passwordButton" class="btn-action-sm btn-action-primary" style="width: 100%; height: 42px; justify-content: center; font-size: 14px;">
+                        Update Password
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+</div>
+
+<script src="js/admin.js"></script>
+
+<script>
+function showAlert(boxId, msg, isSuccess) {
+    const box = document.getElementById(boxId);
+    box.style.display = "block";
+    box.textContent = msg;
+    if (isSuccess) {
+        box.style.background = "#ecfdf5";
+        box.style.color = "#065f46";
+        box.style.border = "1px solid #a7f3d0";
+    } else {
+        box.style.background = "#fef2f2";
+        box.style.color = "#991b1b";
+        box.style.border = "1px solid #fecaca";
+    }
+}
+
+function togglePassword(inputId, btn) {
+    const el = document.getElementById(inputId);
+    if (el.type === "password") {
+        el.type = "text";
+        btn.textContent = "🙈";
+    } else {
+        el.type = "password";
+        btn.textContent = "👁️";
+    }
+}
+
+// Change Username
+document.getElementById("usernameForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const curPass = document.getElementById("usernameCurrentPassword").value;
+    const newName = document.getElementById("newUsername").value.trim();
+    const btn = document.getElementById("usernameButton");
+
+    btn.disabled = true;
+    btn.textContent = "Updating...";
+
+    try {
+        const bodyData = new URLSearchParams({
+            currentPassword: curPass,
+            newUsername: newName
+        });
+
+        const res = await fetch("/api/admin/change-username", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: bodyData.toString()
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            showAlert("usernameAlertBox", "Username updated successfully! Logging you out to re-authenticate...", true);
+            setTimeout(() => {
+                window.location.href = "/admin-login.html";
+            }, 1500);
+        } else {
+            showAlert("usernameAlertBox", result.message || "Failed to change username", false);
+            btn.disabled = false;
+            btn.textContent = "Save Username";
+        }
+    } catch (err) {
+        showAlert("usernameAlertBox", "Server communication error", false);
+        btn.disabled = false;
+        btn.textContent = "Save Username";
+    }
+});
+
+// Change Password
+document.getElementById("passwordForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const curPass = document.getElementById("passwordCurrentPassword").value;
+    const newPass = document.getElementById("newPassword").value;
+    const confPass = document.getElementById("confirmPassword").value;
+    const btn = document.getElementById("passwordButton");
+
+    if (newPass !== confPass) {
+        showAlert("passwordAlertBox", "New password and confirmation do not match.", false);
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Updating...";
+
+    try {
+        const bodyData = new URLSearchParams({
+            currentPassword: curPass,
+            newPassword: newPass
+        });
+
+        const res = await fetch("/api/admin/change-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: bodyData.toString()
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            showAlert("passwordAlertBox", "Password updated successfully! Redirecting to login...", true);
+            setTimeout(() => {
+                window.location.href = "/admin-login.html";
+            }, 1500);
+        } else {
+            showAlert("passwordAlertBox", result.message || "Failed to change password", false);
+            btn.disabled = false;
+            btn.textContent = "Update Password";
+        }
+    } catch (err) {
+        showAlert("passwordAlertBox", "Server communication error", false);
+        btn.disabled = false;
+        btn.textContent = "Update Password";
+    }
+});
+</script>
+
+</body>
+</html>

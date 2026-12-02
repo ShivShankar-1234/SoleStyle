@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Executive Admin Login</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <style>
+        body.login-body-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 80% 20%, rgba(249, 115, 22, 0.12), transparent 40%),
+                        radial-gradient(circle at 20% 80%, rgba(30, 58, 138, 0.25), transparent 50%),
+                        #080c15;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card-3d {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7),
+                        0 0 0 1px rgba(255, 255, 255, 0.05),
+                        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            color: #f8fafc;
+            position: relative;
+            z-index: 2;
+        }
+
+        .login-brand-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-logo-badge {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.5);
+            margin-bottom: 14px;
+        }
+
+        .login-brand-header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 0 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .login-brand-header h1 span {
+            color: #f97316;
+        }
+
+        .login-brand-header p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .login-form-group {
+            margin-bottom: 20px;
+        }
+
+        .login-form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .login-input-wrap {
+            position: relative;
+        }
+
+        .login-input-wrap input {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .login-input-wrap input:focus {
+            border-color: #f97316;
+            background: rgba(30, 41, 59, 0.95);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+        }
+
+        .login-btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 20px -5px rgba(249, 115, 22, 0.4);
+            margin-top: 10px;
+        }
+
+        .login-btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 25px -5px rgba(249, 115, 22, 0.5);
+        }
+
+        .login-btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-footer-links {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .login-footer-links a {
+            color: #f97316;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .login-alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="login-body-wrapper">
+
+    <div class="login-card-3d">
+        <div class="login-brand-header">
+            <div class="login-logo-badge">👟</div>
+            <h1>Sole<span>Style.</span></h1>
+            <p>Executive Administration Portal</p>
+        </div>
+
+        <div id="loginAlertBox" class="login-alert"></div>
+
+        <form id="adminLoginForm">
+            <div class="login-form-group">
+                <label for="username">Administrator ID / Username</label>
+                <div class="login-input-wrap">
+                    <input type="text" id="username" placeholder="Enter administrator username" required autofocus>
+                </div>
+            </div>
+
+            <div class="login-form-group">
+                <label for="password">Password</label>
+                <div class="login-input-wrap">
+                    <input type="password" id="password" placeholder="Enter password" required style="padding-right: 48px;">
+                    <button type="button" onclick="togglePasswordVisibility()" aria-label="Toggle password" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #94a3b8; font-size: 16px;">
+                        👁️
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="btnLoginSubmit" class="login-btn-submit">
+                Sign In to Dashboard →
+            </button>
+        </form>
+
+        <div class="login-footer-links">
+            <a href="/index.html">← Return to Customer Storefront</a>
+        </div>
+    </div>
+
+    <script>
+        function togglePasswordVisibility() {
+            const passInput = document.getElementById("password");
+            if (passInput.type === "password") {
+                passInput.type = "text";
+            } else {
+                passInput.type = "password";
+            }
+        }
+
+        function showLoginAlert(msg, isSuccess) {
+            const box = document.getElementById("loginAlertBox");
+            box.style.display = "block";
+            box.textContent = msg;
+            if (isSuccess) {
+                box.style.background = "rgba(16, 185, 129, 0.2)";
+                box.style.color = "#34d399";
+                box.style.border = "1px solid rgba(52, 211, 153, 0.3)";
+            } else {
+                box.style.background = "rgba(239, 68, 68, 0.2)";
+                box.style.color = "#f87171";
+                box.style.border = "1px solid rgba(248, 113, 113, 0.3)";
+            }
+        }
+
+        document.getElementById("adminLoginForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const user = document.getElementById("username").value.trim();
+            const pass = document.getElementById("password").value;
+            const btn = document.getElementById("btnLoginSubmit");
+
+            btn.disabled = true;
+            btn.textContent = "Verifying Credentials...";
+
+            try {
+                const bodyParams = new URLSearchParams({
+                    username: user,
+                    password: pass
+                });
+
+                const res = await fetch("/api/admin/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: bodyParams.toString()
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showLoginAlert("Access Granted! Loading Executive Portal...", true);
+                    setTimeout(() => {
+                        window.location.href = "/admin-dashboard.html";
+                    }, 800);
+                } else {
+                    showLoginAlert(data.message || "Invalid credentials provided.", false);
+                    btn.disabled = false;
+                    btn.textContent = "Sign In to Dashboard →";
+                }
+            } catch (err) {
+                showLoginAlert("Connection to backend server failed.", false);
+                btn.disabled = false;
+                btn.textContent = "Sign In to Dashboard →";
+            }
+        });
+    </script>
+
+</body>
+</html>

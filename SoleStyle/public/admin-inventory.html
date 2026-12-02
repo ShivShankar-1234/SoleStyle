@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Warehouse Inventory & Stock Control</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-main-wrapper">
+
+    <!-- Top Header -->
+    <header class="admin-top-header">
+        <div class="header-left-group">
+            <button class="btn-mobile-hamburger" id="btnMobileHamburger" aria-label="Open Navigation">☰</button>
+            <h2 class="admin-header-title">Warehouse Inventory</h2>
+        </div>
+
+        <div class="header-right-group">
+            <button onclick="loadInventory()" class="btn-action-sm btn-action-edit" style="display: inline-flex; align-items: center; gap: 6px;">
+                <span>🔄</span>
+                <span>Refresh Stock</span>
+            </button>
+            <a href="/admin-products.html" class="btn-action-sm btn-action-primary" style="display: inline-flex; align-items: center; gap: 6px;">
+                <span>➕</span>
+                <span>Add Product</span>
+            </a>
+            <a href="/index.html" class="btn-view-storefront" target="_blank" title="View Store">
+                <span>🏪</span>
+                <span>View Store</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="admin-content-area">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a href="/admin-dashboard.html">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-active">Warehouse Inventory</span>
+        </nav>
+
+        <!-- Page Heading Row -->
+        <div class="page-title-row" style="margin-bottom: 24px;">
+            <div>
+                <h1>Footwear Inventory & Warehouse Stock</h1>
+                <p>Real-time inventory levels, re-order alerts, and stock adjustments synchronized with customer orders.</p>
+            </div>
+            <div id="stockSummaryBadge" style="font-size: 13.5px; font-weight: 700; color: #16a34a; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px 16px; border-radius: 9999px;">
+                Loading inventory...
+            </div>
+        </div>
+
+        <!-- Metric Statistics Cards Row -->
+        <div class="stat-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 26px;">
+            <!-- Card 1: Total Products -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(59,130,246,0.1); color: var(--adm-info);">👟</div>
+                    <span class="stat-trend trend-neutral">Catalog</span>
+                </div>
+                <div class="stat-card-value" id="statTotalProducts">--</div>
+                <div class="stat-card-label">Total Unique Products</div>
+            </div>
+
+            <!-- Card 2: Available Stock -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(16,185,129,0.1); color: var(--adm-success);">📦</div>
+                    <span class="stat-trend trend-up">Warehouse</span>
+                </div>
+                <div class="stat-card-value" id="statTotalUnits">--</div>
+                <div class="stat-card-label">Total Available Units</div>
+            </div>
+
+            <!-- Card 3: Low Stock Products -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(245,158,11,0.1); color: var(--adm-warning);">⚠️</div>
+                    <span class="stat-trend" style="color: #d97706; font-weight: 700;">≤ 5 Units</span>
+                </div>
+                <div class="stat-card-value" id="statLowStock" style="color: #d97706;">--</div>
+                <div class="stat-card-label">Low Stock Alerts</div>
+            </div>
+
+            <!-- Card 4: Out of Stock Products -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(239,68,68,0.1); color: var(--adm-danger);">❌</div>
+                    <span class="stat-trend" style="color: #ef4444; font-weight: 700;">0 Units</span>
+                </div>
+                <div class="stat-card-value" id="statOutOfStock" style="color: #ef4444;">--</div>
+                <div class="stat-card-label">Depleted / Out of Stock</div>
+            </div>
+        </div>
+
+        <!-- Global Status Alert Box -->
+        <div id="inventoryAlertBox" style="display: none; padding: 14px 20px; border-radius: var(--adm-radius-md); margin-bottom: 22px; font-size: 14px; font-weight: 600; box-shadow: var(--adm-shadow-subtle);"></div>
+
+        <!-- Filter & Search Toolbar Card -->
+        <div class="table-panel-card" style="margin-bottom: 22px; padding: 20px 24px;">
+            <div class="table-toolbar" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;">
+                <!-- Search & Filters -->
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; min-width: 280px;">
+                    <div style="position: relative; flex: 1; min-width: 200px; max-width: 320px;">
+                        <input type="text" id="searchInventoryInput" class="form-input-styled" placeholder="Search shoe, brand, SKU..." style="height: 40px; padding-left: 36px; font-size: 13.5px;">
+                        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--adm-text-muted); font-size: 14px; pointer-events: none;">🔍</span>
+                    </div>
+
+                    <select id="filterCategorySelect" class="form-input-styled" style="height: 40px; width: auto; min-width: 150px; font-size: 13px;">
+                        <option value="">All Categories</option>
+                    </select>
+
+                    <select id="filterBrandSelect" class="form-input-styled" style="height: 40px; width: auto; min-width: 140px; font-size: 13px;">
+                        <option value="">All Brands</option>
+                    </select>
+                </div>
+
+                <!-- Stock Health Status Pills -->
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="inventoryFilterTabs">
+                    <button type="button" class="status-pill-badge badge-shipped inv-tab active" data-filter="all" style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;">All Stock</button>
+                    <button type="button" class="status-pill-badge badge-delivered inv-tab" data-filter="in-stock" style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;">Healthy (6+)</button>
+                    <button type="button" class="status-pill-badge badge-pending inv-tab" data-filter="low-stock" style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;">Low Stock (1-5)</button>
+                    <button type="button" class="status-pill-badge badge-cancelled inv-tab" data-filter="out-of-stock" style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;">Depleted (0)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Table Card -->
+        <div class="table-panel-card">
+            <div class="table-responsive-box">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">Image</th>
+                            <th>Product Name</th>
+                            <th>SKU</th>
+                            <th>Brand</th>
+                            <th>Category</th>
+                            <th>Available Stock</th>
+                            <th>Price</th>
+                            <th>Stock Status</th>
+                            <th style="text-align: right; width: 180px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 40px; color: var(--adm-text-muted);">
+                                <div style="font-size: 24px; margin-bottom: 8px;">⏳</div>
+                                <strong>Loading inventory records...</strong>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table Footer with Pagination -->
+            <div style="padding: 16px 24px; border-top: 1px solid var(--adm-border); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; font-size: 13px; color: var(--adm-text-muted);">
+                <span id="inventoryPaginationInfo">Showing 0 of 0 products</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" id="btnPrevPage" class="btn-action-sm btn-action-edit" style="padding: 6px 14px; font-size: 12px;" disabled>Previous</button>
+                    <span id="pageIndicator" style="font-weight: 700; color: var(--adm-text-main); padding: 0 4px;">1</span>
+                    <button type="button" id="btnNextPage" class="btn-action-sm btn-action-edit" style="padding: 6px 14px; font-size: 12px;">Next</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+</div>
+
+<!-- ================= MODAL: UPDATE STOCK ================= -->
+<div class="admin-modal-overlay" id="updateStockModal">
+    <div class="admin-modal-dialog">
+        <div class="admin-modal-header">
+            <div class="admin-modal-title">
+                <span>📦</span>
+                <span>Adjust Warehouse Stock</span>
+            </div>
+            <button type="button" class="admin-modal-close-btn" onclick="closeModal('updateStockModal')">&times;</button>
+        </div>
+        <form id="updateStockForm">
+            <div class="admin-modal-body">
+                <input type="hidden" id="editStockProductId">
+                
+                <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 20px; padding: 12px; background: #f8fafc; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-sm);">
+                    <img id="editStockProductImg" src="" alt="Shoe" style="width: 56px; height: 56px; object-fit: contain; background: #ffffff; border-radius: 8px; border: 1px solid var(--adm-border);">
+                    <div>
+                        <strong id="editStockProductName" style="font-size: 14.5px; color: var(--adm-text-main); display: block;">Shoe Title</strong>
+                        <span id="editStockProductMeta" style="font-size: 12px; color: var(--adm-text-muted);">Brand • SKU</span>
+                    </div>
+                </div>
+
+                <div class="form-field-group">
+                    <label for="newStockQuantity">
+                        <span>New Stock Quantity <span class="req-star">*</span></span>
+                        <span class="label-hint">Must be 0 or greater (no negatives)</span>
+                    </label>
+                    <input type="number" id="newStockQuantity" class="form-input-styled" min="0" step="1" required style="font-size: 16px; font-weight: 700;">
+                </div>
+
+                <div style="display: flex; gap: 8px; margin-top: 10px;">
+                    <button type="button" class="btn-action-sm btn-action-edit" onclick="adjustStockModalValue(10)">+10 Units</button>
+                    <button type="button" class="btn-action-sm btn-action-edit" onclick="adjustStockModalValue(25)">+25 Units</button>
+                    <button type="button" class="btn-action-sm btn-action-edit" onclick="adjustStockModalValue(50)">+50 Restock</button>
+                    <button type="button" class="btn-action-sm btn-action-delete" onclick="document.getElementById('newStockQuantity').value = 0">Mark Sold Out</button>
+                </div>
+            </div>
+            <div class="admin-modal-footer">
+                <button type="button" class="btn-action-sm btn-action-edit" onclick="closeModal('updateStockModal')">Cancel</button>
+                <button type="submit" id="btnSaveStock" class="btn-action-sm btn-action-primary" style="padding: 10px 22px;">Save Stock</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ================= MODAL: PRODUCT DETAILS ================= -->
+<div class="admin-modal-overlay" id="productDetailsModal">
+    <div class="admin-modal-dialog">
+        <div class="admin-modal-header">
+            <div class="admin-modal-title">
+                <span>👟</span>
+                <span>Product Warehouse Specifications</span>
+            </div>
+            <button type="button" class="admin-modal-close-btn" onclick="closeModal('productDetailsModal')">&times;</button>
+        </div>
+        <div class="admin-modal-body" id="productDetailsBody">
+            <!-- Dynamic product content -->
+        </div>
+        <div class="admin-modal-footer">
+            <button type="button" class="btn-action-sm btn-action-primary" onclick="closeModal('productDetailsModal')">Done</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+
+<script>
+// ========================================================
+// SOLESTYLE WAREHOUSE INVENTORY CONTROLLER
+// Search, Filters, Live Metrics, Stock Update, Pagination & Skeletons
+// ========================================================
+
+let allInventory = [];
+let filteredInventory = [];
+let currentPage = 1;
+const itemsPerPage = 8;
+let currentFilterTab = "all";
+
+function showInventoryAlert(msg, type = "success") {
+    const box = document.getElementById("inventoryAlertBox");
+    box.style.display = "block";
+    box.textContent = msg;
+    if (type === "success") {
+        box.style.background = "#ecfdf5";
+        box.style.color = "#065f46";
+        box.style.border = "1.5px solid #a7f3d0";
+    } else {
+        box.style.background = "#fef2f2";
+        box.style.color = "#991b1b";
+        box.style.border = "1.5px solid #fecaca";
+    }
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove("active");
+}
+
+function openModal(modalId) {
+    document.getElementById(modalId).classList.add("active");
+}
+
+// 1. Load Inventory Records from API
+async function loadInventory() {
+    try {
+        const res = await fetch("/api/admin/inventory");
+        if (res.status === 401) {
+            window.location.href = "/admin-login.html";
+            return;
+        }
+
+        const data = await res.json();
+        allInventory = Array.isArray(data) ? data : (data.inventory || data.products || []);
+
+        populateFilterDropdowns();
+        updateInventoryMetrics();
+        applyInventoryFilters();
+
+    } catch (e) {
+        document.getElementById("inventoryTableBody").innerHTML = `
+            <tr>
+                <td colspan="9" style="text-align: center; color: var(--adm-danger); padding: 35px 20px;">
+                    <div style="font-size: 26px; margin-bottom: 6px;">⚠️</div>
+                    <strong>Failed to connect to inventory server.</strong>
+                    <p style="font-size: 12px; margin-top: 4px;">Please check backend connection and refresh.</p>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// 2. Populate Category & Brand Filters
+function populateFilterDropdowns() {
+    const catSel = document.getElementById("filterCategorySelect");
+    const brandSel = document.getElementById("filterBrandSelect");
+
+    const categories = Array.from(new Set(allInventory.map(p => p.categoryName).filter(Boolean))).sort();
+    const brands = Array.from(new Set(allInventory.map(p => p.brandName).filter(Boolean))).sort();
+
+    const selectedCat = catSel.value;
+    const selectedBrand = brandSel.value;
+
+    catSel.innerHTML = '<option value="">All Categories</option>';
+    categories.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        catSel.appendChild(opt);
+    });
+    catSel.value = selectedCat;
+
+    brandSel.innerHTML = '<option value="">All Brands</option>';
+    brands.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = b;
+        brandSel.appendChild(opt);
+    });
+    brandSel.value = selectedBrand;
+}
+
+// 3. Update Real Metrics
+function updateInventoryMetrics() {
+    const totalProds = allInventory.length;
+    let totalUnits = 0;
+    let lowStock = 0;
+    let outStock = 0;
+
+    allInventory.forEach(p => {
+        const stock = Number(p.stock) || 0;
+        totalUnits += stock;
+        if (stock <= 0) outStock++;
+        else if (stock <= 5) lowStock++;
+    });
+
+    document.getElementById("statTotalProducts").textContent = totalProds;
+    document.getElementById("statTotalUnits").textContent = totalUnits.toLocaleString("en-IN");
+    document.getElementById("statLowStock").textContent = lowStock;
+    document.getElementById("statOutOfStock").textContent = outStock;
+
+    document.getElementById("stockSummaryBadge").textContent = `● ${totalUnits.toLocaleString("en-IN")} Units in Warehouse`;
+}
+
+// 4. Filter & Search Logic
+function applyInventoryFilters() {
+    const query = document.getElementById("searchInventoryInput").value.trim().toLowerCase();
+    const cat = document.getElementById("filterCategorySelect").value;
+    const brand = document.getElementById("filterBrandSelect").value;
+
+    filteredInventory = allInventory.filter(p => {
+        const stock = Number(p.stock) || 0;
+        const matchesQuery = !query || 
+            (p.productName && p.productName.toLowerCase().includes(query)) ||
+            (p.brandName && p.brandName.toLowerCase().includes(query)) ||
+            (p.sku && p.sku.toLowerCase().includes(query));
+
+        const matchesCat = !cat || p.categoryName === cat;
+        const matchesBrand = !brand || p.brandName === brand;
+
+        let matchesTab = true;
+        if (currentFilterTab === "in-stock") matchesTab = stock > 5;
+        else if (currentFilterTab === "low-stock") matchesTab = stock > 0 && stock <= 5;
+        else if (currentFilterTab === "out-of-stock") matchesTab = stock <= 0;
+
+        return matchesQuery && matchesCat && matchesBrand && matchesTab;
+    });
+
+    currentPage = 1;
+    renderInventoryTable();
+}
+
+// 5. Render Inventory Table with Pagination
+function renderInventoryTable() {
+    const tbody = document.getElementById("inventoryTableBody");
+    const total = filteredInventory.length;
+
+    if (total === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" style="text-align: center; padding: 40px 20px; color: var(--adm-text-muted);">
+                    <div style="font-size: 30px; margin-bottom: 8px;">📦</div>
+                    <strong style="font-size: 15px; color: var(--adm-text-main);">No matching footwear stock found</strong>
+                    <p style="font-size: 13px; margin-top: 4px;">Try adjusting your search criteria, category, or stock health filters.</p>
+                </td>
+            </tr>
+        `;
+        document.getElementById("inventoryPaginationInfo").textContent = `Showing 0 of ${allInventory.length} products`;
+        document.getElementById("btnPrevPage").disabled = true;
+        document.getElementById("btnNextPage").disabled = true;
+        return;
+    }
+
+    const totalPages = Math.ceil(total / itemsPerPage);
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * itemsPerPage;
+    const endIdx = Math.min(startIdx + itemsPerPage, total);
+    const pageItems = filteredInventory.slice(startIdx, endIdx);
+
+    tbody.innerHTML = "";
+    pageItems.forEach(p => {
+        const tr = document.createElement("tr");
+        const stock = Number(p.stock) || 0;
+
+        let statusBadge = '';
+        if (stock <= 0) {
+            statusBadge = '<span class="status-pill-badge badge-cancelled"><span>●</span><span>Out of Stock</span></span>';
+        } else if (stock <= 5) {
+            statusBadge = `<span class="status-pill-badge badge-pending"><span>⚠️</span><span>Low Stock (${stock})</span></span>`;
+        } else {
+            statusBadge = '<span class="status-pill-badge badge-delivered"><span>●</span><span>In Stock</span></span>';
+        }
+
+        const imgPath = p.image ? (p.image.startsWith('http') ? p.image : `images/${p.image}`) : 'images/running.jpg';
+
+        tr.innerHTML = `
+            <td>
+                <img src="${escapeHtml(imgPath)}" alt="${escapeHtml(p.productName)}" style="width: 48px; height: 48px; object-fit: contain; border-radius: 8px; background: #ffffff; border: 1px solid var(--adm-border);" onerror="this.src='images/running.jpg'">
+            </td>
+            <td>
+                <strong style="color: var(--adm-text-main); font-size: 13.5px; display: block;">${escapeHtml(p.productName)}</strong>
+                <span style="font-size: 12px; color: var(--adm-text-muted);">${escapeHtml(p.subCategory || 'Footwear')}</span>
+            </td>
+            <td>
+                <code style="font-size: 12px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 700; color: var(--adm-text-main);">${escapeHtml(p.sku || 'SS-PROD-' + p.productId)}</code>
+            </td>
+            <td><strong style="color: var(--adm-text-main);">${escapeHtml(p.brandName || 'SoleStyle')}</strong></td>
+            <td><span style="color: var(--adm-text-muted);">${escapeHtml(p.categoryName || 'General')}</span></td>
+            <td>
+                <strong style="font-size: 14.5px; color: ${stock <= 0 ? 'var(--adm-danger)' : (stock <= 5 ? 'var(--adm-warning)' : 'var(--adm-text-main)')};">${stock} Units</strong>
+            </td>
+            <td><strong style="color: var(--adm-text-main);">₹${Number(p.price).toLocaleString('en-IN')}</strong></td>
+            <td>${statusBadge}</td>
+            <td style="text-align: right;">
+                <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                    <button type="button" class="btn-action-sm btn-action-primary" style="padding: 5px 10px; font-size: 12px;" onclick="openUpdateStockModal(${p.productId})">
+                        <span>✏️</span>
+                        <span>Stock</span>
+                    </button>
+                    <button type="button" class="btn-action-sm btn-action-edit" style="padding: 5px 10px; font-size: 12px;" onclick="openProductDetailsModal(${p.productId})">
+                        <span>👁️</span>
+                    </button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("inventoryPaginationInfo").textContent = `Showing ${startIdx + 1}–${endIdx} of ${total} products`;
+    document.getElementById("pageIndicator").textContent = `${currentPage} / ${totalPages}`;
+    document.getElementById("btnPrevPage").disabled = currentPage <= 1;
+    document.getElementById("btnNextPage").disabled = currentPage >= totalPages;
+}
+
+// 6. Pagination Controls
+document.getElementById("btnPrevPage").addEventListener("click", () => {
+    if (currentPage > 1) {
+        currentPage--;
+        renderInventoryTable();
+    }
+});
+
+document.getElementById("btnNextPage").addEventListener("click", () => {
+    const totalPages = Math.ceil(filteredInventory.length / itemsPerPage);
+    if (currentPage < totalPages) {
+        currentPage++;
+        renderInventoryTable();
+    }
+});
+
+// 7. Filter Tabs & Search Listeners
+document.getElementById("inventoryFilterTabs").addEventListener("click", (e) => {
+    const tab = e.target.closest(".inv-tab");
+    if (!tab) return;
+    document.querySelectorAll(".inv-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentFilterTab = tab.dataset.filter;
+    applyInventoryFilters();
+});
+
+document.getElementById("searchInventoryInput").addEventListener("input", applyInventoryFilters);
+document.getElementById("filterCategorySelect").addEventListener("change", applyInventoryFilters);
+document.getElementById("filterBrandSelect").addEventListener("change", applyInventoryFilters);
+
+// 8. Open Stock Update Modal
+function openUpdateStockModal(productId) {
+    const p = allInventory.find(item => item.productId === productId);
+    if (!p) return;
+
+    document.getElementById("editStockProductId").value = p.productId;
+    document.getElementById("editStockProductName").textContent = p.productName;
+    document.getElementById("editStockProductMeta").textContent = `${p.brandName} • SKU: ${p.sku || 'SS-' + p.productId} • ₹${p.price}`;
+    document.getElementById("newStockQuantity").value = p.stock;
+
+    const imgPath = p.image ? (p.image.startsWith('http') ? p.image : `images/${p.image}`) : 'images/running.jpg';
+    document.getElementById("editStockProductImg").src = imgPath;
+
+    openModal("updateStockModal");
+    setTimeout(() => document.getElementById("newStockQuantity").focus(), 150);
+}
+
+function adjustStockModalValue(delta) {
+    const input = document.getElementById("newStockQuantity");
+    let val = parseInt(input.value) || 0;
+    val += delta;
+    if (val < 0) val = 0;
+    input.value = val;
+}
+
+// 9. Submit Stock Update
+document.getElementById("updateStockForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const productId = parseInt(document.getElementById("editStockProductId").value);
+    const newStock = parseInt(document.getElementById("newStockQuantity").value);
+
+    if (isNaN(newStock) || newStock < 0) {
+        alert("Stock quantity cannot be negative.");
+        return;
+    }
+
+    const saveBtn = document.getElementById("btnSaveStock");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+
+    try {
+        const bodyData = new URLSearchParams({
+            productId: productId,
+            stock: newStock
+        });
+
+        const res = await fetch("/api/admin/inventory/update-stock", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: bodyData.toString()
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            closeModal("updateStockModal");
+            showInventoryAlert(`✅ Stock successfully updated to ${newStock} units.`, "success");
+            await loadInventory();
+        } else {
+            alert(result.message || "Failed to update stock");
+        }
+    } catch (err) {
+        alert("Error connecting to inventory server.");
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Stock";
+    }
+});
+
+// 10. Open Product Details Modal
+function openProductDetailsModal(productId) {
+    const p = allInventory.find(item => item.productId === productId);
+    if (!p) return;
+
+    const imgPath = p.image ? (p.image.startsWith('http') ? p.image : `images/${p.image}`) : 'images/running.jpg';
+    const sizes = Array.isArray(p.sizes) ? p.sizes.join(", ") : (p.sizes || 'Standard (UK 7-10)');
+    const colors = Array.isArray(p.colors) ? p.colors.join(", ") : (p.colors || 'Multi-color');
+
+    document.getElementById("productDetailsBody").innerHTML = `
+        <div style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px;">
+            <img src="${escapeHtml(imgPath)}" alt="${escapeHtml(p.productName)}" style="width: 110px; height: 110px; object-fit: contain; border-radius: 12px; background: #ffffff; border: 1px solid var(--adm-border); padding: 6px;">
+            <div style="flex: 1;">
+                <h3 style="font-size: 17px; font-weight: 800; color: var(--adm-text-main); margin-bottom: 4px;">${escapeHtml(p.productName)}</h3>
+                <div style="font-size: 12.5px; color: var(--adm-text-muted); margin-bottom: 8px;">
+                    Brand: <strong>${escapeHtml(p.brandName)}</strong> • Department: <strong>${escapeHtml(p.categoryName)}</strong>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <span style="font-size: 18px; font-weight: 900; color: var(--adm-text-main);">₹${Number(p.price).toLocaleString('en-IN')}</span>
+                    ${p.originalPrice && p.originalPrice > p.price ? `<span style="font-size: 13px; color: var(--adm-text-light); text-decoration: line-through;">₹${Number(p.originalPrice).toLocaleString('en-IN')}</span>` : ''}
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; background: #f8fafc; padding: 14px; border-radius: 10px; border: 1px solid var(--adm-border);">
+            <div>
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Product SKU</span>
+                <div style="font-weight: 700; color: var(--adm-text-main);">${escapeHtml(p.sku || 'SS-' + p.productId)}</div>
+            </div>
+            <div>
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Stock Quantity</span>
+                <div style="font-weight: 800; color: ${p.stock <= 5 ? '#d97706' : '#16a34a'};">${p.stock} Units Available</div>
+            </div>
+            <div>
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Available Sizes</span>
+                <div style="font-size: 13px; color: var(--adm-text-main); font-weight: 600;">${escapeHtml(sizes)}</div>
+            </div>
+            <div>
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Color Options</span>
+                <div style="font-size: 13px; color: var(--adm-text-main); font-weight: 600;">${escapeHtml(colors)}</div>
+            </div>
+        </div>
+
+        <div>
+            <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Product Features & Description</span>
+            <p style="font-size: 13px; color: var(--adm-text-main); margin-top: 4px; line-height: 1.5;">${escapeHtml(p.description || 'No detailed specifications recorded for this model.')}</p>
+        </div>
+    `;
+
+    openModal("productDetailsModal");
+}
+
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+}
+
+document.addEventListener("DOMContentLoaded", loadInventory);
+</script>
+
+</body>
+</html>

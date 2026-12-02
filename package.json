@@ -1,0 +1,17 @@
+{
+  "name": "solestyle-ecommerce",
+  "version": "1.0.0",
+  "description": "SoleStyle Premium Footwear E-Commerce Store & Executive Admin Panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test:cart": "node test_cart_suite.js",
+    "test:stepper": "node test_stepper_suite.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.4"
+  }
+}

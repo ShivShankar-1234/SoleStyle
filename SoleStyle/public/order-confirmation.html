@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed | SoleStyle Footwear</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            color: #0f172a;
+        }
+
+        .confirmation-card-3d {
+            background: #ffffff;
+            width: 100%;
+            max-width: 520px;
+            padding: 44px 32px;
+            text-align: center;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.07);
+        }
+
+        .success-checkmark-circle {
+            width: 76px;
+            height: 76px;
+            background: #ecfdf5;
+            color: #10b981;
+            border: 2px solid #a7f3d0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.25);
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0b0f19;
+            margin: 0 0 10px;
+        }
+
+        p.order-subtext {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0 0 24px;
+        }
+
+        .order-meta-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13.5px;
+            margin-bottom: 10px;
+        }
+
+        .meta-row:last-child {
+            margin-bottom: 0;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+        }
+
+        .btn-action-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-track {
+            flex: 1;
+            background: #0b0f19;
+            color: #ffffff;
+            padding: 13px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn-continue {
+            flex: 1;
+            background: #f97316;
+            color: #ffffff;
+            padding: 13px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 8px 16px -4px rgba(249, 115, 22, 0.35);
+            transition: all 0.2s;
+        }
+
+        .btn-track:hover {
+            background: #1e293b;
+        }
+
+        .btn-continue:hover {
+            background: #ea580c;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="confirmation-card-3d">
+        <div class="success-checkmark-circle">✓</div>
+
+        <h1>Order Successfully Confirmed!</h1>
+        <p class="order-subtext">
+            Thank you for shopping with SoleStyle. Your footwear order has been secured and sent to our warehouse for express packaging.
+        </p>
+
+        <div class="order-meta-box">
+            <div class="meta-row">
+                <span style="color: #64748b;">Order Identifier:</span>
+                <strong id="displayOrderId" style="color: #f97316; font-size: 15px;">#1001</strong>
+            </div>
+            <div class="meta-row">
+                <span style="color: #64748b;">Payment Status:</span>
+                <span id="displayPaymentStatus" style="font-weight: 700; color: #16a34a; background: #ecfdf5; padding: 2px 8px; border-radius: 6px; font-size: 12px;">Confirmed</span>
+            </div>
+            <div class="meta-row">
+                <span style="color: #64748b;">Estimated Delivery:</span>
+                <strong style="color: #0b0f19;">2 - 4 Business Days</strong>
+            </div>
+        </div>
+
+        <div class="btn-action-group">
+            <a href="/track-order.html" id="trackOrderBtn" class="btn-track">Track My Order</a>
+            <a href="/index.html" class="btn-continue">Continue Shopping →</a>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const orderId = params.get("orderId") || "1001";
+        document.getElementById("displayOrderId").textContent = "#" + orderId;
+        document.getElementById("trackOrderBtn").href = `/track-order.html?orderId=${orderId}`;
+    </script>
+
+</body>
+</html>

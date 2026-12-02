@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Secure Express Checkout</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --brand-primary: #f97316;
+            --brand-primary-hover: #ea580c;
+            --brand-navy: #0b0f19;
+            --card-bg: #ffffff;
+            --page-bg: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 20px -2px rgba(0,0,0,0.06);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--page-bg);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* Top Minimal Header */
+        .checkout-navbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .checkout-nav-inner {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .checkout-logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--brand-navy);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkout-logo span {
+            color: var(--brand-primary);
+        }
+
+        .secure-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #16a34a;
+            background: #ecfdf5;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            border: 1px solid #a7f3d0;
+        }
+
+        /* Main Checkout Layout */
+        .checkout-wrapper {
+            max-width: 1140px;
+            margin: 30px auto;
+            padding: 0 20px 60px;
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* Left Column: Form Cards */
+        .checkout-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 26px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 14px;
+        }
+
+        .step-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--brand-navy);
+            margin: 0;
+        }
+
+        .step-num-bubble {
+            width: 28px;
+            height: 28px;
+            background: var(--brand-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        /* Form elements */
+        .form-row-two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-row-single {
+            margin-bottom: 16px;
+        }
+
+        .form-field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 6px;
+        }
+
+        .form-input-text {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            box-sizing: border-box;
+            background: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        .form-input-text:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+        }
+
+        .form-input-text:read-only {
+            background: #f8fafc;
+            color: #64748b;
+        }
+
+        /* Payment Method Radio Cards */
+        .payment-methods-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .payment-option-card {
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .payment-option-card:hover {
+            border-color: #cbd5e1;
+        }
+
+        .payment-option-card.active {
+            border-color: var(--brand-primary);
+            background: #fffaf5;
+            box-shadow: 0 0 0 1px var(--brand-primary);
+        }
+
+        .payment-option-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .payment-radio-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .payment-radio-label input {
+            accent-color: var(--brand-primary);
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .payment-method-details {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed #fed7aa;
+            display: none;
+        }
+
+        .payment-option-card.active .payment-method-details {
+            display: block;
+        }
+
+        .upi-apps-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .upi-app-pill {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .upi-app-pill.selected {
+            border-color: var(--brand-primary);
+            background: #fff7ed;
+            color: var(--brand-primary);
+        }
+
+        /* Right Column: Sticky Summary */
+        .order-summary-sidebar {
+            position: sticky;
+            top: 90px;
+        }
+
+        .summary-box-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .summary-items-scroll {
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 6px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .summary-item-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .summary-item-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: contain;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .summary-calc-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .summary-calc-row.total-amount-row {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--brand-navy);
+            border-top: 1.5px solid #e2e8f0;
+            padding-top: 14px;
+            margin-top: 14px;
+            margin-bottom: 20px;
+        }
+
+        .btn-place-order-main {
+            width: 100%;
+            padding: 15px;
+            background: var(--brand-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -5px rgba(249, 115, 22, 0.4);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-place-order-main:hover:not(:disabled) {
+            background: var(--brand-primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-place-order-main:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .trust-guarantee-badges {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+            .order-summary-sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-row-two {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="checkout-navbar">
+        <div class="checkout-nav-inner">
+            <a href="/index.html" class="checkout-logo">
+                <span>👟</span> Sole<span>Style.</span>
+            </a>
+            <div class="secure-badge-pill">
+                <span>🔒</span>
+                <span>256-Bit SSL Encrypted Checkout</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="checkout-wrapper">
+        <div class="checkout-grid">
+
+            <!-- Left: Checkout Forms -->
+            <div class="checkout-forms-col">
+
+                <!-- Step 1: Customer Account -->
+                <div class="checkout-card">
+                    <div class="card-header-row">
+                        <h2 class="step-title">
+                            <span class="step-num-bubble">1</span>
+                            <span>Customer Identity & Verification</span>
+                        </h2>
+                        <span id="authBadge" style="font-size: 12px; font-weight: 700; color: #16a34a; background: #ecfdf5; padding: 4px 10px; border-radius: 9999px;">
+                            Verified Account
+                        </span>
+                    </div>
+
+                    <div class="form-row-two">
+                        <div>
+                            <label class="form-field-label">Customer Name</label>
+                            <input type="text" id="custName" class="form-input-text" readonly>
+                        </div>
+                        <div>
+                            <label class="form-field-label">Email Address</label>
+                            <input type="email" id="custEmail" class="form-input-text" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Delivery Address -->
+                <div class="checkout-card">
+                    <div class="card-header-row">
+                        <h2 class="step-title">
+                            <span class="step-num-bubble">2</span>
+                            <span>Delivery Destination & Contact</span>
+                        </h2>
+                    </div>
+
+                    <div class="form-row-two">
+                        <div>
+                            <label class="form-field-label" for="deliveryPhone">Contact Phone Number *</label>
+                            <input type="tel" id="deliveryPhone" class="form-input-text" placeholder="10-digit mobile number" required pattern="[6-9][0-9]{9}" maxlength="10">
+                        </div>
+                        <div>
+                            <label class="form-field-label" for="deliveryCity">City / District *</label>
+                            <input type="text" id="deliveryCity" class="form-input-text" placeholder="e.g. Mumbai, Bengaluru" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row-two">
+                        <div>
+                            <label class="form-field-label" for="deliveryState">State *</label>
+                            <input type="text" id="deliveryState" class="form-input-text" placeholder="e.g. Maharashtra, Karnataka" required>
+                        </div>
+                        <div>
+                            <label class="form-field-label" for="deliveryPincode">PIN / Postal Code *</label>
+                            <input type="text" id="deliveryPincode" class="form-input-text" placeholder="e.g. 400001" required maxlength="6">
+                        </div>
+                    </div>
+
+                    <div class="form-row-single">
+                        <label class="form-field-label" for="deliveryStreet">Flat / House No., Building, Street & Landmark *</label>
+                        <input type="text" id="deliveryStreet" class="form-input-text" placeholder="e.g. Flat 402, Green Avenue, Near Metro Station" required>
+                    </div>
+                </div>
+
+                <!-- Step 3: Payment Options -->
+                <div class="checkout-card">
+                    <div class="card-header-row">
+                        <h2 class="step-title">
+                            <span class="step-num-bubble">3</span>
+                            <span>Select Payment Method</span>
+                        </h2>
+                        <span style="font-size: 12px; color: var(--text-muted);">Instant & Secure</span>
+                    </div>
+
+                    <div class="payment-methods-grid">
+                        <!-- UPI -->
+                        <div class="payment-option-card active" onclick="selectPaymentMethod('upi', this)">
+                            <div class="payment-option-header">
+                                <label class="payment-radio-label">
+                                    <input type="radio" name="paymentOption" value="UPI" checked>
+                                    <span>UPI / QR / Apps</span>
+                                </label>
+                                <span style="font-size: 13px; font-weight: 700; color: #16a34a;">Instant 0% Fee</span>
+                            </div>
+                            <div class="payment-method-details">
+                                <div class="upi-apps-row">
+                                    <span class="upi-app-pill selected" onclick="setUpiApp('Google Pay', this)">Google Pay</span>
+                                    <span class="upi-app-pill" onclick="setUpiApp('PhonePe', this)">PhonePe</span>
+                                    <span class="upi-app-pill" onclick="setUpiApp('Paytm', this)">Paytm</span>
+                                    <span class="upi-app-pill" onclick="setUpiApp('BHIM', this)">BHIM / Any VPA</span>
+                                </div>
+                                <div style="margin-top: 12px;">
+                                    <label class="form-field-label" for="vpaInput">Enter UPI ID / VPA</label>
+                                    <input type="text" id="vpaInput" class="form-input-text" placeholder="e.g. mobile@okhdfcbank or user@paytm" value="customer@okaxis">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cards -->
+                        <div class="payment-option-card" onclick="selectPaymentMethod('card', this)">
+                            <div class="payment-option-header">
+                                <label class="payment-radio-label">
+                                    <input type="radio" name="paymentOption" value="Credit / Debit Card">
+                                    <span>Credit or Debit Card</span>
+                                </label>
+                                <span style="font-size: 12px; color: var(--text-muted);">Visa, MasterCard, RuPay</span>
+                            </div>
+                            <div class="payment-method-details">
+                                <div class="form-row-single">
+                                    <label class="form-field-label">Cardholder Name</label>
+                                    <input type="text" id="cardNameInput" class="form-input-text" placeholder="Name on Card">
+                                </div>
+                                <div class="form-row-two">
+                                    <div>
+                                        <label class="form-field-label">Card Number (Sandbox)</label>
+                                        <input type="text" id="cardNumberInput" class="form-input-text" placeholder="4111 2222 3333 4444" maxlength="19">
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                        <div>
+                                            <label class="form-field-label">Expiry</label>
+                                            <input type="text" class="form-input-text" placeholder="MM/YY" maxlength="5">
+                                        </div>
+                                        <div>
+                                            <label class="form-field-label">CVV</label>
+                                            <input type="password" class="form-input-text" placeholder="•••" maxlength="4">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="font-size: 11px; color: #64748b; margin-top: 4px;">
+                                    🔒 Safe Sandbox Mode: Raw CVV/PIN are never stored on servers.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Net Banking -->
+                        <div class="payment-option-card" onclick="selectPaymentMethod('netbanking', this)">
+                            <div class="payment-option-header">
+                                <label class="payment-radio-label">
+                                    <input type="radio" name="paymentOption" value="Net Banking">
+                                    <span>Net Banking</span>
+                                </label>
+                                <span style="font-size: 12px; color: var(--text-muted);">All Indian Banks</span>
+                            </div>
+                            <div class="payment-method-details">
+                                <label class="form-field-label">Select Your Bank</label>
+                                <select id="bankSelect" class="form-input-text">
+                                    <option value="HDFC Bank">HDFC Bank</option>
+                                    <option value="State Bank of India">State Bank of India (SBI)</option>
+                                    <option value="ICICI Bank">ICICI Bank</option>
+                                    <option value="Axis Bank">Axis Bank</option>
+                                    <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                                    <option value="Punjab National Bank">Punjab National Bank</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Cash on Delivery -->
+                        <div class="payment-option-card" onclick="selectPaymentMethod('cod', this)">
+                            <div class="payment-option-header">
+                                <label class="payment-radio-label">
+                                    <input type="radio" name="paymentOption" value="Cash on Delivery">
+                                    <span>Cash on Delivery (COD)</span>
+                                </label>
+                                <span style="font-size: 13px; font-weight: 700; color: #d97706;">Pay at Doorstep</span>
+                            </div>
+                            <div class="payment-method-details">
+                                <div style="font-size: 13px; color: #475569; line-height: 1.5;">
+                                    💵 Pay with cash or UPI to the delivery courier when your shoes arrive. Please keep exact amount ready.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right: Sticky Order Summary -->
+            <div class="order-summary-sidebar">
+                <div class="summary-box-card">
+                    <h3 style="font-size: 18px; font-weight: 800; margin: 0 0 16px;">Order Summary</h3>
+
+                    <div class="summary-items-scroll" id="orderItemsContainer">
+                        <!-- Loaded dynamically from cart -->
+                    </div>
+
+                    <!-- Promo Code Box -->
+                    <div style="display: flex; gap: 8px; margin-bottom: 18px;">
+                        <input type="text" id="promoCodeInput" class="form-input-text" placeholder="Promo code (e.g. SOLE10)" style="text-transform: uppercase;">
+                        <button type="button" onclick="applyPromoCode()" class="form-input-text" style="width: auto; background: #f1f5f9; font-weight: 700; cursor: pointer;">
+                            Apply
+                        </button>
+                    </div>
+                    <div id="promoNotice" style="font-size: 12px; margin-top: -10px; margin-bottom: 14px; display: none;"></div>
+
+                    <!-- Breakdown -->
+                    <div class="summary-calc-row">
+                        <span>Items Subtotal</span>
+                        <strong id="calcSubtotal">₹0</strong>
+                    </div>
+                    <div class="summary-calc-row">
+                        <span>Standard Delivery</span>
+                        <span id="calcShipping" style="color: #16a34a; font-weight: 700;">FREE</span>
+                    </div>
+                    <div class="summary-calc-row" id="discountRow" style="display: none; color: #16a34a;">
+                        <span>Coupon Discount</span>
+                        <strong id="calcDiscount">-₹0</strong>
+                    </div>
+                    <div class="summary-calc-row total-amount-row">
+                        <span>Final Payable</span>
+                        <span id="calcTotal" style="color: var(--brand-primary);">₹0</span>
+                    </div>
+
+                    <button type="button" id="btnPlaceOrder" onclick="processCheckoutOrder()" class="btn-place-order-main">
+                        <span>🔒 Pay & Confirm Order</span>
+                    </button>
+
+                    <div class="trust-guarantee-badges">
+                        <div>✓ 100% Genuine Branded Footwear</div>
+                        <div>✓ Free 7-Day Returns & Size Exchanges</div>
+                        <div>✓ Fast Express Delivery Across India</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="js/cart-store.js"></script>
+    <script>
+        let authenticatedUser = null;
+        let cart = [];
+        let selectedPaymentMethod = "UPI";
+        let appliedPromo = null;
+
+        // 1. Initial Verification: Enforce Phase 1 Customer Authentication
+        async function verifyAuthAndInit() {
+            // Load cart
+            try {
+                cart = JSON.parse(localStorage.getItem("soleStyleCart")) || [];
+            } catch (e) {
+                cart = [];
+            }
+
+            if (!cart || cart.length === 0) {
+                alert("Your shopping cart is empty! Please add footwear before proceeding to checkout.");
+                window.location.href = "/index.html";
+                return;
+            }
+
+            // Verify Session
+            try {
+                const res = await fetch("/api/customer/check");
+                if (!res.ok) {
+                    // Not logged in -> Redirect immediately to login with redirect back to checkout
+                    window.location.href = "/customer-login.html?redirect=/checkout.html";
+                    return;
+                }
+
+                const data = await res.json();
+                if (!data.success || !data.customer) {
+                    window.location.href = "/customer-login.html?redirect=/checkout.html";
+                    return;
+                }
+
+                authenticatedUser = data.customer;
+
+                // Prefill user details
+                document.getElementById("custName").value = authenticatedUser.customerName || "Customer";
+                document.getElementById("custEmail").value = authenticatedUser.email || "";
+                document.getElementById("deliveryPhone").value = authenticatedUser.phone || "";
+                document.getElementById("deliveryCity").value = authenticatedUser.city || "";
+
+                renderOrderSummary();
+
+            } catch (err) {
+                console.error("Auth check failed:", err);
+                window.location.href = "/customer-login.html?redirect=/checkout.html";
+            }
+        }
+
+        // Render Summary Items & Totals
+        function renderOrderSummary() {
+            const container = document.getElementById("orderItemsContainer");
+            container.innerHTML = "";
+
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                const price = Number(item.price) || 0;
+                const qty = Number(item.quantity) || 1;
+                subtotal += price * qty;
+
+                const row = document.createElement("div");
+                row.className = "summary-item-row";
+                row.innerHTML = `
+                    <img src="/images/${item.image || 'running.jpg'}" alt="${item.productName}" class="summary-item-img" onerror="this.src='/images/running.jpg'">
+                    <div style="flex: 1;">
+                        <strong style="font-size: 13.5px; display: block; color: var(--text-main); line-height: 1.3;">${item.productName}</strong>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+                            ${item.brandName || 'Brand'} • ${item.size || 'UK 8'} • Qty: ${qty}
+                        </div>
+                        <div style="font-size: 13.5px; font-weight: 700; color: var(--brand-primary); margin-top: 4px;">
+                            ₹${(price * qty).toLocaleString()}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            const shippingFee = subtotal >= 999 ? 0 : 99;
+            let discount = 0;
+            if (appliedPromo === "SOLE10") {
+                discount = Math.round(subtotal * 0.10);
+            }
+
+            const total = Math.max(0, subtotal + shippingFee - discount);
+
+            document.getElementById("calcSubtotal").textContent = "₹" + subtotal.toLocaleString();
+            document.getElementById("calcShipping").textContent = shippingFee === 0 ? "FREE" : "₹" + shippingFee;
+            
+            if (discount > 0) {
+                document.getElementById("discountRow").style.display = "flex";
+                document.getElementById("calcDiscount").textContent = "-₹" + discount.toLocaleString();
+            } else {
+                document.getElementById("discountRow").style.display = "none";
+            }
+
+            document.getElementById("calcTotal").textContent = "₹" + total.toLocaleString();
+
+            // Update Button Label
+            const btn = document.getElementById("btnPlaceOrder");
+            if (selectedPaymentMethod === "Cash on Delivery") {
+                btn.innerHTML = `<span>Place Order (Cash on Delivery) • ₹${total.toLocaleString()}</span>`;
+            } else {
+                btn.innerHTML = `<span>🔒 Pay ₹${total.toLocaleString()} via ${selectedPaymentMethod}</span>`;
+            }
+        }
+
+        function selectPaymentMethod(type, element) {
+            document.querySelectorAll(".payment-option-card").forEach(c => c.classList.remove("active"));
+            element.classList.add("active");
+            element.querySelector("input[type=radio]").checked = true;
+
+            if (type === "upi") selectedPaymentMethod = "UPI";
+            else if (type === "card") selectedPaymentMethod = "Credit / Debit Card";
+            else if (type === "netbanking") selectedPaymentMethod = "Net Banking";
+            else if (type === "cod") selectedPaymentMethod = "Cash on Delivery";
+
+            renderOrderSummary();
+        }
+
+        function setUpiApp(appName, el) {
+            document.querySelectorAll(".upi-app-pill").forEach(p => p.classList.remove("selected"));
+            el.classList.add("selected");
+            selectedPaymentMethod = `UPI (${appName})`;
+            renderOrderSummary();
+        }
+
+        function applyPromoCode() {
+            const code = document.getElementById("promoCodeInput").value.trim().toUpperCase();
+            const notice = document.getElementById("promoNotice");
+            notice.style.display = "block";
+
+            if (code === "SOLE10") {
+                appliedPromo = "SOLE10";
+                notice.style.color = "#16a34a";
+                notice.textContent = "✓ 10% Discount applied successfully!";
+            } else {
+                appliedPromo = null;
+                notice.style.color = "#ef4444";
+                notice.textContent = "Invalid code. Try code SOLE10 for 10% off.";
+            }
+            renderOrderSummary();
+        }
+
+        // Checkout & Payment Execution
+        async function processCheckoutOrder() {
+            const phone = document.getElementById("deliveryPhone").value.trim();
+            const city = document.getElementById("deliveryCity").value.trim();
+            const state = document.getElementById("deliveryState").value.trim();
+            const pincode = document.getElementById("deliveryPincode").value.trim();
+            const street = document.getElementById("deliveryStreet").value.trim();
+
+            if (!phone || !city || !state || !pincode || !street) {
+                alert("Please fill all delivery address and contact fields.");
+                return;
+            }
+
+            if (!/^[6-9]\d{9}$/.test(phone)) {
+                alert("Please enter a valid 10-digit mobile number.");
+                return;
+            }
+
+            const fullAddress = `${street}, ${city}, ${state} - ${pincode}`;
+
+            const btn = document.getElementById("btnPlaceOrder");
+            btn.disabled = true;
+            btn.innerHTML = `<span>⏳ Processing Secure Order...</span>`;
+
+            try {
+                // Step 1: In sandbox mode, simulate payment order creation intent
+                let transactionId = null;
+                if (selectedPaymentMethod !== "Cash on Delivery") {
+                    btn.innerHTML = `<span>Verifying ${selectedPaymentMethod} Transaction...</span>`;
+                    const paymentIntentRes = await fetch("/api/payment/create-order", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            amount: document.getElementById("calcTotal").textContent.replace(/[^\d]/g, '')
+                        })
+                    });
+                    const paymentIntent = await paymentIntentRes.json();
+                    transactionId = "SS_TXN_" + Date.now() + "_" + Math.floor(1000 + Math.random() * 9000);
+                }
+
+                // Step 2: Post Order to Server (Backend will strictly validate auth, stock and prices)
+                const orderPayload = {
+                    phone: phone,
+                    address: fullAddress,
+                    items: cart.map(i => ({
+                        productId: i.productId,
+                        quantity: i.quantity || 1,
+                        size: i.size || "UK 8",
+                        color: i.color || "Standard"
+                    })),
+                    paymentMethod: selectedPaymentMethod,
+                    transactionId: transactionId,
+                    promoCode: appliedPromo
+                };
+
+                const res = await fetch("/api/orders", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(orderPayload)
+                });
+
+                const data = await res.json();
+
+                if (res.status === 401 || data.code === "AUTH_REQUIRED") {
+                    alert("Authentication expired. Please log in again.");
+                    window.location.href = "/customer-login.html?redirect=/checkout.html";
+                    return;
+                }
+
+                if (!res.ok || !data.success) {
+                    alert(data.message || "Unable to place order.");
+                    btn.disabled = false;
+                    renderOrderSummary();
+                    return;
+                }
+
+                // Step 3: Success! Clear Cart and Navigate to Confirmation
+                if (window.SoleStyleCart) {
+                    window.SoleStyleCart.clearCart();
+                } else {
+                    localStorage.removeItem("soleStyleCart");
+                }
+                window.location.href = `/order-confirmation.html?orderId=${data.orderId}&status=confirmed`;
+
+            } catch (e) {
+                console.error("Checkout error:", e);
+                alert("Something went wrong during checkout. Please try again.");
+                btn.disabled = false;
+                renderOrderSummary();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", verifyAuthAndInit);
+    </script>
+
+</body>
+</html>

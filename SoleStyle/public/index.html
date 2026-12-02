@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Premium Footwear & Shoes Store</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Header Navigation -->
+<header>
+    <a href="index.html" class="logo">Sole<span>Style.</span></a>
+
+    <nav>
+        <a href="index.html" class="active">Home</a>
+        <a href="#products" class="category-filter" data-category="Men">Men</a>
+        <a href="#products" class="category-filter" data-category="Women">Women</a>
+        <a href="#products" class="category-filter" data-category="Formal Shoes">Formal</a>
+        <a href="#products" class="category-filter" data-category="Casual Shoes">Casual</a>
+        <a href="#products" class="category-filter" data-category="Sports Shoes">Sports</a>
+        <a href="#products" class="category-filter" data-category="Socks">Socks</a>
+        <a href="#products" class="category-filter" data-category="Kids">Kids</a>
+        <a href="/track-order.html">Track Order</a>
+        <a href="/order-history.html">Order History</a>
+
+        <span id="customerNav">
+            <a href="/customer-login.html" style="margin-right: 8px;">Login</a>
+            <a href="/customer-register.html">Register</a>
+        </span>
+    </nav>
+
+    <div class="header-right">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search" placeholder="Search shoes or brand...">
+        </div>
+
+        <button class="cart-btn" onclick="window.location.href='cart.html'" id="cartButton">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span>Cart</span>
+            <span class="badge-count" id="cartCount">0</span>
+        </button>
+    </div>
+</header>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="tagline">🔥 STEP INTO YOUR STYLE • PREMIUM QUALITY</div>
+
+        <h1>Find Your Perfect<br>Pair of <span>Shoes.</span></h1>
+
+        <p>
+            Discover high-performance running sneakers, everyday classics,
+            and chic streetwear crafted with all-day cushioning and breathable durability.
+        </p>
+
+        <div class="hero-cta">
+            <a href="#products" class="shop-btn">
+                <span>Shop Collection</span>
+                <span>→</span>
+            </a>
+            <div class="hero-feature-pill">
+                <span>✓ 100% Original</span>
+                <span>•</span>
+                <span>Free Shipping</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="hero-shoe-card">
+            <img src="/images/running.jpg" alt="Nike Air Zoom Pegasus Featured" onerror="this.src='/images/sports.jpg'">
+            <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="text-align: left;">
+                    <span style="font-size: 11px; font-weight: 800; color: #f97316; text-transform: uppercase;">TRENDING NOW</span>
+                    <h4 style="font-size: 14px; font-weight: 750; color: #0f172a;">Nike Air Zoom Pegasus</h4>
+                </div>
+                <span style="background: #0f172a; color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 9999px;">₹4,999</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Shop by Category Section -->
+<section class="categories">
+    <div class="section-title-wrap">
+        <div class="tagline">EXPLORE BY CATEGORY</div>
+        <h2>Shop By Category</h2>
+    </div>
+
+    <div class="category-list">
+        <a href="#products" class="category category-filter" data-category="Men">
+            <div class="cat-icon-badge">👞</div>
+            <div class="cat-meta">
+                <h4>Men's Shoes</h4>
+                <p>Running, Casual & Sneakers</p>
+            </div>
+        </a>
+
+        <a href="#products" class="category category-filter" data-category="Women">
+            <div class="cat-icon-badge">👠</div>
+            <div class="cat-meta">
+                <h4>Women's Shoes</h4>
+                <p>Streetwear & Athletics</p>
+            </div>
+        </a>
+
+        <a href="#products" class="category category-filter" data-category="Kids">
+            <div class="cat-icon-badge">👟</div>
+            <div class="cat-meta">
+                <h4>Kids' Shoes</h4>
+                <p>Flexible & Joy Runners</p>
+            </div>
+        </a>
+
+        <a href="#products" class="category category-filter" data-category="Sports Shoes">
+            <div class="cat-icon-badge">🏃</div>
+            <div class="cat-meta">
+                <h4>Sports Shoes</h4>
+                <p>Running, Gym & Training</p>
+            </div>
+        </a>
+
+        <a href="#products" class="category category-filter" data-category="Formal Shoes">
+            <div class="cat-icon-badge">👞</div>
+            <div class="cat-meta">
+                <h4>Formal Shoes</h4>
+                <p>Oxford, Derby, Loafers & Monk Strap</p>
+            </div>
+        </a>
+
+        <a href="#products" class="category category-filter" data-category="Casual Shoes">
+            <div class="cat-icon-badge">👟</div>
+            <div class="cat-meta">
+                <h4>Casual Shoes</h4>
+                <p>Sneakers, Canvas & Slip-ons</p>
+            </div>
+        </a>
+
+        <a href="#products" class="category category-filter" data-category="Socks">
+            <div class="cat-icon-badge">🧦</div>
+            <div class="cat-meta">
+                <h4>Premium Socks</h4>
+                <p>Ankle, Crew, Bamboo & Sports</p>
+            </div>
+        </a>
+    </div>
+</section>
+
+<!-- Popular Products Section (REDESIGNED) -->
+<section class="products" id="products">
+
+    <div class="section-heading-bar">
+        <div class="heading-left">
+            <div class="tagline">HANDPICKED STYLES</div>
+            <h2 id="productHeading">Popular Shoes</h2>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-category="all">All Products</button>
+            <button class="filter-tab" data-category="Sports Shoes">Sports</button>
+            <button class="filter-tab" data-category="Formal Shoes">Formal</button>
+            <button class="filter-tab" data-category="Casual Shoes">Casual</button>
+            <button class="filter-tab" data-category="Socks">Socks</button>
+            <button class="filter-tab" data-category="Men">Men</button>
+            <button class="filter-tab" data-category="Women">Women</button>
+            <button class="filter-tab" data-category="Kids">Kids</button>
+        </div>
+
+        <!-- Sort Select -->
+        <div>
+            <select class="sort-select" id="sortSelect" aria-label="Sort Footwear">
+                <option value="featured">Sort By: Featured</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="rating">Top Customer Rated</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="product-grid" id="productGrid">
+        <p>Loading products...</p>
+    </div>
+
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="footer-top">
+        <div class="footer-brand">
+            <h2>Sole<span>Style.</span></h2>
+            <p>
+                SoleStyle brings you authentic footwear designed with innovation, comfort,
+                and premium craftsmanship. Elevate every step you take.
+            </p>
+        </div>
+
+        <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="#products">Shop All Shoes</a></li>
+                <li><a href="cart.html">View Cart</a></li>
+                <li><a href="track-order.html">Track Order</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Customer Care</h4>
+            <ul>
+                <li><a href="order-history.html">Order History</a></li>
+                <li><a href="customer-account.html">My Account</a></li>
+                <li><a href="/admin-login.html">Admin Portal</a></li>
+                <li><a href="#">Size Guide & FAQ</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4>Stay Connected</h4>
+            <p style="margin-bottom: 12px; color: #94a3b8; font-size: 13.5px;">Subscribe for exclusive drops and special discount vouchers.</p>
+            <div style="display: flex; gap: 6px;">
+                <input type="email" placeholder="Your email..." style="padding: 10px 14px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 13px; width: 100%; outline: none;">
+                <button style="background: #f97316; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: 700; cursor: pointer;">Join</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <p>© 2026 SoleStyle E-Commerce Inc. All Rights Reserved.</p>
+        <p>Protected by PBKDF2 Encryption & Secure Checkout</p>
+    </div>
+</footer>
+
+<script src="js/cart-store.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+</html>

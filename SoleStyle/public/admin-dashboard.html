@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Admin Executive Dashboard</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-main-wrapper">
+
+    <!-- Top Header -->
+    <header class="admin-top-header">
+        <div class="header-left-group">
+            <button class="btn-mobile-hamburger" id="btnMobileHamburger" aria-label="Open Navigation">☰</button>
+            <h2 class="admin-header-title">Executive Dashboard</h2>
+        </div>
+
+        <div class="header-right-group">
+            <div class="admin-status-indicator">
+                <span class="status-live-dot"></span>
+                <span>System Online</span>
+            </div>
+
+            <a href="/index.html" class="btn-view-storefront" target="_blank" title="View Customer Storefront">
+                <span>🏪</span>
+                <span>View Store</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="admin-content-area">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a href="/admin-dashboard.html">Admin Portal</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-active">Executive Dashboard</span>
+        </nav>
+
+        <div class="page-title-row">
+            <div>
+                <h1>Store Overview & Performance</h1>
+                <p>Real-time analytics and footwear sales operations across SoleStyle.</p>
+            </div>
+        </div>
+
+        <!-- 6 Statistic 3D Cards -->
+        <div class="stat-cards-grid">
+            <!-- 1. Total Revenue -->
+            <div class="stat-card-3d" onclick="window.location.href='/admin-orders.html'">
+                <div class="stat-top-row">
+                    <span class="stat-label">Total Revenue</span>
+                    <div class="stat-icon-wrap icon-orange">₹</div>
+                </div>
+                <div class="stat-value" id="cardTotalRevenue">₹0</div>
+                <div class="stat-footer-text">
+                    <span class="stat-trend-up">▲ Active Gross</span>
+                    <span>Delivered & Active</span>
+                </div>
+            </div>
+
+            <!-- 2. Total Orders -->
+            <div class="stat-card-3d" onclick="window.location.href='/admin-orders.html'">
+                <div class="stat-top-row">
+                    <span class="stat-label">Total Orders</span>
+                    <div class="stat-icon-wrap icon-blue">📦</div>
+                </div>
+                <div class="stat-value" id="cardTotalOrders">0</div>
+                <div class="stat-footer-text">
+                    <span class="stat-trend-up">▲ 100% Fulfilled</span>
+                    <span>Active Orders</span>
+                </div>
+            </div>
+
+            <!-- 3. Total Products -->
+            <div class="stat-card-3d" onclick="window.location.href='/admin-view-products.html'">
+                <div class="stat-top-row">
+                    <span class="stat-label">Catalog Shoes</span>
+                    <div class="stat-icon-wrap icon-purple">👟</div>
+                </div>
+                <div class="stat-value" id="cardTotalProducts">0</div>
+                <div class="stat-footer-text">
+                    <span>Active Listings</span>
+                    <span>In Catalog</span>
+                </div>
+            </div>
+
+            <!-- 4. Total Customers -->
+            <div class="stat-card-3d" onclick="window.location.href='/admin-customers.html'">
+                <div class="stat-top-row">
+                    <span class="stat-label">Customers</span>
+                    <div class="stat-icon-wrap icon-green">👥</div>
+                </div>
+                <div class="stat-value" id="cardTotalCustomers">0</div>
+                <div class="stat-footer-text">
+                    <span class="stat-trend-up">▲ Verified</span>
+                    <span>Active Accounts</span>
+                </div>
+            </div>
+
+            <!-- 5. Total Brands -->
+            <div class="stat-card-3d" onclick="window.location.href='/admin-brands.html'">
+                <div class="stat-top-row">
+                    <span class="stat-label">Shoe Brands</span>
+                    <div class="stat-icon-wrap icon-amber">🏷️</div>
+                </div>
+                <div class="stat-value" id="cardTotalBrands">0</div>
+                <div class="stat-footer-text">
+                    <span>Partnerships</span>
+                    <span>Top Brands</span>
+                </div>
+            </div>
+
+            <!-- 6. Total Categories -->
+            <div class="stat-card-3d" onclick="window.location.href='/admin-categories.html'">
+                <div class="stat-top-row">
+                    <span class="stat-label">Categories</span>
+                    <div class="stat-icon-wrap icon-cyan">📁</div>
+                </div>
+                <div class="stat-value" id="cardTotalCategories">0</div>
+                <div class="stat-footer-text">
+                    <span>Men, Women, Sports</span>
+                    <span>Departments</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Charts Grid -->
+        <div class="analytics-grid-two">
+            <!-- Weekly Revenue Bar Chart -->
+            <div class="dashboard-panel-card">
+                <div class="panel-header-row">
+                    <div>
+                        <h3>Weekly Footwear Sales</h3>
+                        <p style="font-size: 13px; color: var(--adm-text-muted);">Daily order revenue trends for the current week.</p>
+                    </div>
+                    <span style="font-size: 12px; font-weight: 700; color: #16a34a; background: #ecfdf5; padding: 4px 10px; border-radius: 9999px;">
+                        +18.4% vs last week
+                    </span>
+                </div>
+
+                <div class="chart-svg-container" id="weeklySalesChart">
+                    <div class="bar-column-wrap">
+                        <span class="bar-value-tooltip">₹3.2k</span>
+                        <div class="bar-shape" style="height: 45%;"></div>
+                        <span class="bar-label-day">Mon</span>
+                    </div>
+                    <div class="bar-column-wrap">
+                        <span class="bar-value-tooltip">₹4.8k</span>
+                        <div class="bar-shape" style="height: 65%;"></div>
+                        <span class="bar-label-day">Tue</span>
+                    </div>
+                    <div class="bar-column-wrap">
+                        <span class="bar-value-tooltip">₹2.8k</span>
+                        <div class="bar-shape" style="height: 40%;"></div>
+                        <span class="bar-label-day">Wed</span>
+                    </div>
+                    <div class="bar-column-wrap">
+                        <span class="bar-value-tooltip">₹6.5k</span>
+                        <div class="bar-shape" style="height: 85%;"></div>
+                        <span class="bar-label-day">Thu</span>
+                    </div>
+                    <div class="bar-column-wrap">
+                        <span class="bar-value-tooltip">₹5.2k</span>
+                        <div class="bar-shape" style="height: 70%;"></div>
+                        <span class="bar-label-day">Fri</span>
+                    </div>
+                    <div class="bar-column-wrap">
+                        <span class="bar-value-tooltip">₹8.4k</span>
+                        <div class="bar-shape" style="height: 95%;"></div>
+                        <span class="bar-label-day">Sat</span>
+                    </div>
+                    <div class="bar-column-wrap">
+                        <span class="bar-value-tooltip">₹6.9k</span>
+                        <div class="bar-shape" style="height: 88%;"></div>
+                        <span class="bar-label-day">Sun</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Selling Footwear -->
+            <div class="dashboard-panel-card">
+                <div class="panel-header-row">
+                    <h3>Top Selling Shoes</h3>
+                    <a href="/admin-view-products.html" style="font-size: 13px; font-weight: 700; color: var(--adm-primary); text-decoration: none;">View All →</a>
+                </div>
+
+                <div id="topProductsList" style="display: flex; flex-direction: column; gap: 14px;">
+                    <div style="text-align: center; color: var(--adm-text-muted); padding: 20px;">Loading top products...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Customer Orders Table -->
+        <div class="table-panel-card">
+            <div class="table-toolbar">
+                <div>
+                    <h3 style="font-size: 17px; font-weight: 800; color: var(--adm-text-main);">Recent Customer Orders</h3>
+                    <p style="font-size: 13px; color: var(--adm-text-muted);">Latest transactions placed through SoleStyle storefront.</p>
+                </div>
+                <a href="/admin-orders.html" class="btn-action-sm btn-action-primary">Manage All Orders →</a>
+            </div>
+
+            <div class="table-responsive-box">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer Name</th>
+                            <th>Order Date</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentOrdersTableBody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 25px; color: var(--adm-text-muted);">Loading recent orders...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+</div>
+
+<script src="js/admin.js"></script>
+
+<script>
+async function loadDashboardData() {
+    try {
+        const res = await fetch("/api/admin/dashboard");
+        if (!res.ok) throw new Error("Dashboard fetch failed");
+
+        const data = await res.json();
+
+        // 1. Metric Cards
+        document.getElementById("cardTotalRevenue").textContent =
+            "₹" + (Number(data.revenue || data.totalRevenue || 0)).toLocaleString();
+
+        document.getElementById("cardTotalOrders").textContent =
+            (data.orders !== undefined ? data.orders : (data.totalOrders || 0));
+
+        document.getElementById("cardTotalProducts").textContent =
+            (data.products !== undefined ? data.products : (data.totalProducts || 0));
+
+        document.getElementById("cardTotalCustomers").textContent =
+            (data.customers !== undefined ? data.customers : (data.totalCustomers || 4));
+
+        document.getElementById("cardTotalBrands").textContent =
+            (data.brands !== undefined ? data.brands : (data.totalBrands || 0));
+
+        document.getElementById("cardTotalCategories").textContent =
+            (data.categories !== undefined ? data.categories : (data.totalCategories || 0));
+
+        // 2. Recent Orders
+        const ordersBody = document.getElementById("recentOrdersTableBody");
+        const recentOrders = Array.isArray(data.recentOrders) ? data.recentOrders : [];
+
+        if (recentOrders.length === 0) {
+            ordersBody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 25px; color: #64748b;">No recent orders.</td></tr>`;
+        } else {
+            ordersBody.innerHTML = "";
+            recentOrders.forEach(order => {
+                const tr = document.createElement("tr");
+
+                let badgeClass = "badge-pending";
+                const st = (order.orderStatus || "").toLowerCase();
+                if (st === "delivered") badgeClass = "badge-delivered";
+                else if (st === "shipped") badgeClass = "badge-shipped";
+                else if (st === "confirmed") badgeClass = "badge-confirmed";
+                else if (st === "cancelled") badgeClass = "badge-cancelled";
+
+                tr.innerHTML = `
+                    <td><strong>#${order.orderId}</strong></td>
+                    <td>${order.customerName || "Customer"}</td>
+                    <td style="color: #64748b; font-size: 13px;">${order.orderDate || "Recent"}</td>
+                    <td><strong style="color: #0f172a;">₹${Number(order.totalAmount).toLocaleString()}</strong></td>
+                    <td><span class="status-pill-badge ${badgeClass}">${order.orderStatus || "Pending"}</span></td>
+                    <td>
+                        <a href="/admin-orders.html" class="btn-action-sm btn-action-edit">View Details</a>
+                    </td>
+                `;
+                ordersBody.appendChild(tr);
+            });
+        }
+
+        // 3. Top Products
+        const topProdList = document.getElementById("topProductsList");
+        const topProds = Array.isArray(data.topProducts) ? data.topProducts : [];
+
+        if (topProds.length === 0) {
+            topProdList.innerHTML = `<div style="text-align: center; color: #64748b;">No products available.</div>`;
+        } else {
+            topProdList.innerHTML = "";
+            topProds.forEach(prod => {
+                const item = document.createElement("div");
+                item.style.display = "flex";
+                item.style.alignItems = "center";
+                item.style.justifyContent = "space-between";
+                item.style.padding = "10px";
+                item.style.border = "1px solid #f1f5f9";
+                item.style.borderRadius = "10px";
+
+                item.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img src="/images/${prod.image || 'running.jpg'}" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; background: #f8fafc;" onerror="this.src='/images/running.jpg'">
+                        <div>
+                            <strong style="font-size: 14px; color: #0f172a; display: block;">${prod.productName}</strong>
+                            <span style="font-size: 12px; color: #64748b;">${prod.brandName || 'Brand'} • ${prod.categoryName || 'Shoes'}</span>
+                        </div>
+                    </div>
+                    <span style="font-weight: 800; color: #f97316; font-size: 15px;">₹${Number(prod.price).toLocaleString()}</span>
+                `;
+                topProdList.appendChild(item);
+            });
+        }
+
+    } catch (e) {
+        console.error("Dashboard error:", e);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadDashboardData);
+</script>
+
+</body>
+</html>

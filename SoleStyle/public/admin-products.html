@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Add New Product</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-main-wrapper">
+
+    <!-- Top Header -->
+    <header class="admin-top-header">
+        <div class="header-left-group">
+            <button class="btn-mobile-hamburger" id="btnMobileHamburger" aria-label="Open Navigation">☰</button>
+            <h2 class="admin-header-title">Add New Footwear</h2>
+        </div>
+
+        <div class="header-right-group">
+            <a href="/admin-view-products.html" class="btn-action-sm btn-action-edit" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; font-size: 13px;">
+                <span>👟</span>
+                <span>View All Shoes</span>
+            </a>
+            <a href="/index.html" class="btn-view-storefront" target="_blank" title="View Storefront">
+                <span>🏪</span>
+                <span>View Store</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Area (Full Width Layout) -->
+    <main class="admin-content-area">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a href="/admin-dashboard.html">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="/admin-view-products.html">Products</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-active">Add Product</span>
+        </nav>
+
+        <!-- Page Heading Row -->
+        <div class="page-title-row" style="margin-bottom: 24px;">
+            <div>
+                <h1>Add New Product</h1>
+                <p>Create and publish a new footwear listing in your store catalog.</p>
+            </div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--adm-text-muted); background: #ffffff; border: 1px solid var(--adm-border); padding: 8px 16px; border-radius: 9999px; box-shadow: var(--adm-shadow-subtle);">
+                Status: <span style="color: var(--adm-success);">● Ready to Publish</span>
+            </div>
+        </div>
+
+        <!-- Global Status Alert Box -->
+        <div id="statusAlertBox" style="display: none; padding: 16px 20px; border-radius: var(--adm-radius-md); margin-bottom: 24px; font-size: 14px; font-weight: 600; box-shadow: var(--adm-shadow-subtle); transition: var(--transition);"></div>
+
+        <!-- Main Product Form -->
+        <form id="productForm" novalidate>
+            <div class="admin-form-full-layout">
+
+                <!-- ================= LEFT COLUMN: GENERAL INFO & VARIANTS ================= -->
+                <div class="form-column-left">
+
+                    <!-- Card 1: General Product Information -->
+                    <div class="product-form-card">
+                        <div class="card-header-styled">
+                            <div class="card-title-group">
+                                <div class="card-title-icon">👟</div>
+                                <div class="card-title-text">
+                                    <h3>Product Information</h3>
+                                    <p>Enter essential footwear details, brand, category, and SKU.</p>
+                                </div>
+                            </div>
+                            <span class="card-header-badge">Step 1 of 2</span>
+                        </div>
+
+                        <!-- Product Name -->
+                        <div class="form-field-group">
+                            <label for="productName">
+                                <span>Product Title / Name <span class="req-star">*</span></span>
+                                <span class="label-hint">Required for search & SEO</span>
+                            </label>
+                            <input type="text" id="productName" class="form-input-styled" placeholder="e.g. Nike Air Max Alpha Trainer 5" required>
+                        </div>
+
+                        <!-- Brand & Category -->
+                        <div class="form-grid-two-col">
+                            <div class="form-field-group">
+                                <label for="brandId">
+                                    <span>Brand / Manufacturer <span class="req-star">*</span></span>
+                                </label>
+                                <select id="brandId" class="form-input-styled" required>
+                                    <option value="">Loading Brands...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-field-group">
+                                <label for="categoryId">
+                                    <span>Main Category <span class="req-star">*</span></span>
+                                </label>
+                                <select id="categoryId" class="form-input-styled" required>
+                                    <option value="">Loading Categories...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Subcategory & SKU -->
+                        <div class="form-grid-two-col">
+                            <div class="form-field-group">
+                                <label for="subCategory">
+                                    <span>Subcategory / Style Type</span>
+                                    <span class="label-hint">e.g. Running, Casual</span>
+                                </label>
+                                <input type="text" id="subCategory" class="form-input-styled" placeholder="e.g. Training & Gym, Running, Oxford">
+                            </div>
+
+                            <div class="form-field-group">
+                                <label for="productSku">
+                                    <span>Product SKU / Code</span>
+                                    <span class="label-hint" id="btnAutoSku" style="color: var(--adm-primary); cursor: pointer; text-decoration: underline;">Auto-generate</span>
+                                </label>
+                                <input type="text" id="productSku" class="form-input-styled" placeholder="e.g. SS-NK-ALPHA5-BLK">
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-field-group full-width" style="margin-bottom: 0;">
+                            <label for="description">
+                                <span>Product Description & Features <span class="req-star">*</span></span>
+                                <span class="label-hint">Sole tech, materials, breathability</span>
+                            </label>
+                            <textarea id="description" class="form-textarea-styled" rows="4" placeholder="Mention sole cushioning technology, breathable upper mesh, durable rubber outsole, ideal usage (running, training, casual wear), and closure type..." required></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Variants (Sizes & Colors) -->
+                    <div class="product-form-card">
+                        <div class="card-header-styled">
+                            <div class="card-title-group">
+                                <div class="card-title-icon">📏</div>
+                                <div class="card-title-text">
+                                    <h3>Product Variants</h3>
+                                    <p>Select available shoe sizes (UK 5 – UK 12) and color options.</p>
+                                </div>
+                            </div>
+                            <span class="card-header-badge">Multi-Select</span>
+                        </div>
+
+                        <!-- Sizes Section -->
+                        <div class="form-field-group">
+                            <label>
+                                <span>Available Sizes (UK Standard) <span class="req-star">*</span></span>
+                                <div class="size-quick-actions">
+                                    <span class="size-quick-action-link" id="btnSelectPopularSizes">Standard (UK 7-10)</span>
+                                    <span>•</span>
+                                    <span class="size-quick-action-link" id="btnSelectAllSizes">Select All</span>
+                                    <span>•</span>
+                                    <span class="size-quick-action-link" id="btnClearSizes">Clear</span>
+                                </div>
+                            </label>
+
+                            <div class="size-pills-grid" id="sizePillsContainer">
+                                <button type="button" class="size-pill-btn" data-size="UK 5">UK 5</button>
+                                <button type="button" class="size-pill-btn" data-size="UK 6">UK 6</button>
+                                <button type="button" class="size-pill-btn active" data-size="UK 7">✓ UK 7</button>
+                                <button type="button" class="size-pill-btn active" data-size="UK 8">✓ UK 8</button>
+                                <button type="button" class="size-pill-btn active" data-size="UK 9">✓ UK 9</button>
+                                <button type="button" class="size-pill-btn active" data-size="UK 10">✓ UK 10</button>
+                                <button type="button" class="size-pill-btn" data-size="UK 11">UK 11</button>
+                                <button type="button" class="size-pill-btn" data-size="UK 12">UK 12</button>
+                            </div>
+                            <!-- Underlying input synced with active pills -->
+                            <input type="hidden" id="sizes" value="UK 7, UK 8, UK 9, UK 10">
+                        </div>
+
+                        <!-- Colors Section -->
+                        <div class="form-field-group" style="margin-top: 22px;">
+                            <label>
+                                <span>Color Variants <span class="req-star">*</span></span>
+                                <span class="label-hint">Click preset or add custom colors</span>
+                            </label>
+
+                            <!-- Removable Tags Container -->
+                            <div class="color-tags-container" id="colorTagsContainer">
+                                <!-- Pre-populated tags -->
+                                <span class="color-tag-chip" data-color="Classic Black">
+                                    <span class="color-tag-dot" style="background: #111827;"></span>
+                                    <span>Classic Black</span>
+                                    <button type="button" class="color-tag-remove-btn" title="Remove">×</button>
+                                </span>
+                                <span class="color-tag-chip" data-color="Pure White">
+                                    <span class="color-tag-dot" style="background: #ffffff; border-color: #94a3b8;"></span>
+                                    <span>Pure White</span>
+                                    <button type="button" class="color-tag-remove-btn" title="Remove">×</button>
+                                </span>
+                            </div>
+
+                            <!-- Color Presets -->
+                            <div class="color-presets-wrapper">
+                                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); margin-right: 4px;">Quick Add:</span>
+                                <button type="button" class="color-preset-pill" data-preset="Black" data-hex="#000000"><span class="color-tag-dot" style="background: #000000;"></span> Black</button>
+                                <button type="button" class="color-preset-pill" data-preset="White" data-hex="#ffffff"><span class="color-tag-dot" style="background: #ffffff; border-color: #94a3b8;"></span> White</button>
+                                <button type="button" class="color-preset-pill" data-preset="Brown" data-hex="#78350f"><span class="color-tag-dot" style="background: #78350f;"></span> Brown</button>
+                                <button type="button" class="color-preset-pill" data-preset="Navy Blue" data-hex="#1e3a8a"><span class="color-tag-dot" style="background: #1e3a8a;"></span> Navy</button>
+                                <button type="button" class="color-preset-pill" data-preset="Grey" data-hex="#64748b"><span class="color-tag-dot" style="background: #64748b;"></span> Grey</button>
+                                <button type="button" class="color-preset-pill" data-preset="Red" data-hex="#dc2626"><span class="color-tag-dot" style="background: #dc2626;"></span> Red</button>
+                                <button type="button" class="color-preset-pill" data-preset="Tan" data-hex="#d97706"><span class="color-tag-dot" style="background: #d97706;"></span> Tan</button>
+                            </div>
+
+                            <!-- Custom Color Input -->
+                            <div class="color-add-custom-row">
+                                <input type="text" id="customColorInput" class="form-input-styled" placeholder="Add custom shade (e.g. Royal Blue, Crimson)" style="height: 38px; font-size: 13px;">
+                                <button type="button" id="btnAddCustomColor" class="btn-action-sm btn-action-edit" style="height: 38px; padding: 0 16px; font-size: 13px; font-weight: 700; white-space: nowrap;">
+                                    + Add Tag
+                                </button>
+                            </div>
+
+                            <!-- Underlying input synced with color tags -->
+                            <input type="hidden" id="colors" value="Classic Black, Pure White">
+                        </div>
+
+                        <!-- Architecture note -->
+                        <div style="background: #f8fafc; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-sm); padding: 12px 14px; font-size: 12px; color: var(--adm-text-muted); display: flex; align-items: flex-start; gap: 8px; margin-top: 14px;">
+                            <span style="font-size: 14px; color: var(--adm-info);">ℹ️</span>
+                            <span><strong>Inventory Architecture Notice:</strong> Sizes and colors are registered on the footwear listing. The current MySQL database structure unifies inventory under total stock quantity.</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ================= RIGHT COLUMN: PRICING, STOCK & MEDIA ================= -->
+                <div class="form-column-right">
+
+                    <!-- Card 3: Pricing & Discounts -->
+                    <div class="product-form-card">
+                        <div class="card-header-styled">
+                            <div class="card-title-group">
+                                <div class="card-title-icon">🏷️</div>
+                                <div class="card-title-text">
+                                    <h3>Pricing & Discounts</h3>
+                                    <p>Configure pricing with auto-calculated discounts.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Selling Price -->
+                        <div class="form-field-group">
+                            <label for="price">
+                                <span>Selling Price (₹) <span class="req-star">*</span></span>
+                                <span class="label-hint">Customer checkout price</span>
+                            </label>
+                            <div class="form-input-prefix-wrapper">
+                                <span class="form-input-prefix">₹</span>
+                                <input type="number" id="price" class="form-input-styled form-input-with-prefix" placeholder="4999" min="1" step="0.01" required>
+                            </div>
+                        </div>
+
+                        <!-- Original MRP -->
+                        <div class="form-field-group">
+                            <label for="originalPrice">
+                                <span>Original MRP (₹)</span>
+                                <span class="label-hint">Retail comparison price</span>
+                            </label>
+                            <div class="form-input-prefix-wrapper">
+                                <span class="form-input-prefix">₹</span>
+                                <input type="number" id="originalPrice" class="form-input-styled form-input-with-prefix" placeholder="6499" min="1" step="0.01">
+                            </div>
+                        </div>
+
+                        <!-- Discount Percentage -->
+                        <div class="form-field-group">
+                            <label for="discountPercent">
+                                <span>Discount Percentage (%)</span>
+                                <span class="label-hint" id="autoCalcNotice" style="color: var(--adm-success); font-weight: 600;">Auto-calculated</span>
+                            </label>
+                            <div class="form-input-prefix-wrapper">
+                                <input type="number" id="discountPercent" class="form-input-styled form-input-with-suffix" placeholder="23" min="0" max="99">
+                                <span class="form-input-suffix">%</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Price Summary Box -->
+                        <div class="pricing-summary-card" id="pricingSummaryCard">
+                            <div style="font-size: 11.5px; font-weight: 750; color: var(--adm-text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Live Customer Price Preview</div>
+                            <div class="price-summary-row">
+                                <span class="price-summary-selling" id="previewSellingPrice">₹0</span>
+                                <span class="price-summary-mrp" id="previewMrpPrice"></span>
+                            </div>
+                            <div id="previewSavingsBadge" class="price-savings-badge" style="display: none;">
+                                <span>🎉</span>
+                                <span id="previewSavingsText">Save ₹0 (0% OFF)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Inventory & Stock -->
+                    <div class="product-form-card">
+                        <div class="card-header-styled">
+                            <div class="card-title-group">
+                                <div class="card-title-icon">📦</div>
+                                <div class="card-title-text">
+                                    <h3>Inventory & Stock</h3>
+                                    <p>Initial stock count and availability status.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-field-group" style="margin-bottom: 0;">
+                            <label for="stock">
+                                <span>Initial Stock Quantity <span class="req-star">*</span></span>
+                                <span class="label-hint" id="stockStatusText" style="color: var(--adm-success); font-weight: 700;">In Stock</span>
+                            </label>
+                            <input type="number" id="stock" class="form-input-styled" placeholder="e.g. 50" min="0" step="1" required>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Product Photography (Drag-and-Drop) -->
+                    <div class="product-form-card">
+                        <div class="card-header-styled">
+                            <div class="card-title-group">
+                                <div class="card-title-icon">📸</div>
+                                <div class="card-title-text">
+                                    <h3>Product Photography</h3>
+                                    <p>High-resolution footwear image (< 5MB).</p>
+                                </div>
+                            </div>
+                            <span class="card-header-badge">JPG, PNG, WEBP</span>
+                        </div>
+
+                        <!-- Interactive Dropzone -->
+                        <div class="modern-dropzone" id="dropzoneContainer">
+                            <input type="file" id="imageFile" accept=".jpg,.jpeg,.png,.webp" style="display: none;">
+                            
+                            <!-- Prompt State -->
+                            <div id="dropzonePrompt">
+                                <div class="dropzone-icon-circle">📷</div>
+                                <div class="dropzone-heading">Click or drag & drop shoe photo</div>
+                                <div class="dropzone-subtext">JPG, PNG, WEBP files up to 5MB</div>
+                                <button type="button" class="btn-action-sm btn-action-edit" style="margin-top: 14px; padding: 7px 16px; font-size: 12.5px; pointer-events: none;">
+                                    Browse Device
+                                </button>
+                            </div>
+
+                            <!-- Preview State -->
+                            <div id="previewContainer" class="dropzone-preview-box">
+                                <img id="imagePreview" alt="Footwear Preview" class="dropzone-preview-img">
+                                <div class="file-info-bar" id="fileInfoBar">
+                                    <span id="fileNameLabel" style="font-weight: 700; color: var(--adm-text-main); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px;">photo.jpg</span>
+                                    <span id="fileSizeLabel" style="color: var(--adm-text-muted);">0 KB</span>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <button type="button" id="btnChangePhoto" class="btn-action-sm btn-action-edit" style="padding: 6px 14px; font-size: 12px;">Change Photo</button>
+                                    <button type="button" id="btnRemovePhoto" class="btn-action-sm btn-action-delete" style="padding: 6px 14px; font-size: 12px;">✕ Remove</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="uploadedImageFilename">
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Sticky Bottom Form Actions -->
+            <div class="form-actions-bar">
+                <a href="/admin-view-products.html" class="btn-form-cancel">
+                    <span>←</span>
+                    <span>Cancel & Return to Products</span>
+                </a>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <button type="submit" id="submitBtn" class="btn-form-publish">
+                        <span>✨</span>
+                        <span id="submitBtnText">Publish Product to Store</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+
+    </main>
+
+</div>
+
+<script src="js/admin.js"></script>
+
+<script>
+// ========================================================
+// SOLESTYLE ADD PRODUCT CONTROLLER
+// Dynamic Brands/Categories, Variant Selectors, Price Calculator, Image Dropzone
+// ========================================================
+
+const state = {
+    selectedSizes: ["UK 7", "UK 8", "UK 9", "UK 10"],
+    selectedColors: ["Classic Black", "Pure White"],
+    imageFile: null
+};
+
+// 1. Load Brands & Categories from MySQL API
+async function loadDropdowns() {
+    try {
+        const [brandRes, catRes] = await Promise.all([
+            fetch("/api/admin/brands"),
+            fetch("/api/admin/categories")
+        ]);
+
+        const brandData = await brandRes.json();
+        const brandList = Array.isArray(brandData) ? brandData : (brandData.brands || []);
+        const brandSel = document.getElementById("brandId");
+        brandSel.innerHTML = '<option value="">Select Brand / Manufacturer</option>';
+        brandList.forEach(b => {
+            const opt = document.createElement("option");
+            opt.value = b.brandId;
+            opt.textContent = b.brandName;
+            brandSel.appendChild(opt);
+        });
+
+        const catData = await catRes.json();
+        const catList = Array.isArray(catData) ? catData : (catData.categories || []);
+        const catSel = document.getElementById("categoryId");
+        catSel.innerHTML = '<option value="">Select Main Category</option>';
+        catList.forEach(c => {
+            const opt = document.createElement("option");
+            opt.value = c.categoryId;
+            opt.textContent = c.categoryName;
+            catSel.appendChild(opt);
+        });
+
+    } catch (e) {
+        showAlert("Failed to load brands or categories. Please verify your admin connection.", "error");
+    }
+}
+
+// 2. Interactive Size Pills Management
+const sizePillsContainer = document.getElementById("sizePillsContainer");
+const sizesHiddenInput = document.getElementById("sizes");
+
+function updateSizesHiddenInput() {
+    sizesHiddenInput.value = state.selectedSizes.join(", ");
+}
+
+sizePillsContainer.addEventListener("click", function(e) {
+    const btn = e.target.closest(".size-pill-btn");
+    if (!btn) return;
+    const size = btn.dataset.size;
+    if (state.selectedSizes.includes(size)) {
+        state.selectedSizes = state.selectedSizes.filter(s => s !== size);
+        btn.classList.remove("active");
+        btn.textContent = size;
+    } else {
+        state.selectedSizes.push(size);
+        state.selectedSizes.sort((a, b) => parseInt(a.replace("UK ", "")) - parseInt(b.replace("UK ", "")));
+        btn.classList.add("active");
+        btn.textContent = "✓ " + size;
+    }
+    updateSizesHiddenInput();
+});
+
+document.getElementById("btnSelectPopularSizes").addEventListener("click", () => {
+    state.selectedSizes = ["UK 7", "UK 8", "UK 9", "UK 10"];
+    refreshSizePills();
+});
+
+document.getElementById("btnSelectAllSizes").addEventListener("click", () => {
+    state.selectedSizes = ["UK 5", "UK 6", "UK 7", "UK 8", "UK 9", "UK 10", "UK 11", "UK 12"];
+    refreshSizePills();
+});
+
+document.getElementById("btnClearSizes").addEventListener("click", () => {
+    state.selectedSizes = [];
+    refreshSizePills();
+});
+
+function refreshSizePills() {
+    sizePillsContainer.querySelectorAll(".size-pill-btn").forEach(btn => {
+        const size = btn.dataset.size;
+        if (state.selectedSizes.includes(size)) {
+            btn.classList.add("active");
+            btn.textContent = "✓ " + size;
+        } else {
+            btn.classList.remove("active");
+            btn.textContent = size;
+        }
+    });
+    updateSizesHiddenInput();
+}
+
+// 3. Removable Color Tags Management
+const colorTagsContainer = document.getElementById("colorTagsContainer");
+const colorsHiddenInput = document.getElementById("colors");
+const customColorInput = document.getElementById("customColorInput");
+
+function renderColorTags() {
+    colorTagsContainer.innerHTML = "";
+    state.selectedColors.forEach(color => {
+        const chip = document.createElement("span");
+        chip.className = "color-tag-chip";
+        chip.dataset.color = color;
+        
+        const dot = document.createElement("span");
+        dot.className = "color-tag-dot";
+        dot.style.background = getColorHex(color);
+
+        const label = document.createElement("span");
+        label.textContent = color;
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "color-tag-remove-btn";
+        removeBtn.textContent = "×";
+        removeBtn.title = "Remove " + color;
+        removeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.selectedColors = state.selectedColors.filter(c => c !== color);
+            renderColorTags();
+        });
+
+        chip.appendChild(dot);
+        chip.appendChild(label);
+        chip.appendChild(removeBtn);
+        colorTagsContainer.appendChild(chip);
+    });
+
+    colorsHiddenInput.value = state.selectedColors.join(", ");
+}
+
+function getColorHex(colorName) {
+    const lower = colorName.toLowerCase();
+    if (lower.includes("black")) return "#111827";
+    if (lower.includes("white")) return "#ffffff";
+    if (lower.includes("brown")) return "#78350f";
+    if (lower.includes("navy")) return "#1e3a8a";
+    if (lower.includes("blue")) return "#2563eb";
+    if (lower.includes("grey") || lower.includes("gray")) return "#64748b";
+    if (lower.includes("red")) return "#dc2626";
+    if (lower.includes("tan")) return "#d97706";
+    if (lower.includes("green")) return "#16a34a";
+    return "#ea580c";
+}
+
+function addColor(colorName) {
+    const trimmed = colorName.trim();
+    if (!trimmed) return;
+    if (!state.selectedColors.some(c => c.toLowerCase() === trimmed.toLowerCase())) {
+        state.selectedColors.push(trimmed);
+        renderColorTags();
+    }
+}
+
+// Presets Click
+document.querySelectorAll(".color-preset-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+        addColor(pill.dataset.preset);
+    });
+});
+
+// Custom Add
+document.getElementById("btnAddCustomColor").addEventListener("click", () => {
+    addColor(customColorInput.value);
+    customColorInput.value = "";
+});
+
+customColorInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        e.preventDefault();
+        addColor(customColorInput.value);
+        customColorInput.value = "";
+    }
+});
+
+// 4. Auto SKU Generator
+document.getElementById("btnAutoSku").addEventListener("click", () => {
+    const brandSel = document.getElementById("brandId");
+    const brandText = brandSel.selectedIndex > 0 ? brandSel.options[brandSel.selectedIndex].text.toUpperCase().substring(0, 3) : "SOL";
+    const nameText = (document.getElementById("productName").value || "SHOE").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().substring(0, 5);
+    const rand = Math.floor(100 + Math.random() * 900);
+    document.getElementById("productSku").value = `SS-${brandText}-${nameText}-${rand}`;
+});
+
+// 5. Pricing & Live Calculator
+const priceInput = document.getElementById("price");
+const mrpInput = document.getElementById("originalPrice");
+const discountInput = document.getElementById("discountPercent");
+const previewSellingPrice = document.getElementById("previewSellingPrice");
+const previewMrpPrice = document.getElementById("previewMrpPrice");
+const previewSavingsBadge = document.getElementById("previewSavingsBadge");
+const previewSavingsText = document.getElementById("previewSavingsText");
+
+function updatePricingCalculations(source) {
+    let price = parseFloat(priceInput.value);
+    let mrp = parseFloat(mrpInput.value);
+    let discount = parseFloat(discountInput.value);
+
+    if (source === "price" || source === "mrp") {
+        if (!isNaN(price) && !isNaN(mrp) && mrp > 0) {
+            if (mrp >= price) {
+                const computedDiscount = Math.round(((mrp - price) / mrp) * 100);
+                discountInput.value = computedDiscount;
+            } else {
+                discountInput.value = 0;
+            }
+        }
+    } else if (source === "discount") {
+        if (!isNaN(mrp) && !isNaN(discount) && mrp > 0) {
+            const computedPrice = Math.round(mrp * (1 - (discount / 100)));
+            priceInput.value = computedPrice > 0 ? computedPrice : 0;
+            price = computedPrice;
+        }
+    }
+
+    // Update Live Summary Box
+    const currentPrice = parseFloat(priceInput.value);
+    const currentMrp = parseFloat(mrpInput.value);
+
+    if (!isNaN(currentPrice) && currentPrice > 0) {
+        previewSellingPrice.textContent = "₹" + currentPrice.toLocaleString("en-IN");
+        
+        if (!isNaN(currentMrp) && currentMrp > currentPrice) {
+            previewMrpPrice.textContent = "₹" + currentMrp.toLocaleString("en-IN");
+            const savings = currentMrp - currentPrice;
+            const savingsPct = Math.round((savings / currentMrp) * 100);
+            previewSavingsBadge.style.display = "inline-flex";
+            previewSavingsText.textContent = `Save ₹${savings.toLocaleString("en-IN")} (${savingsPct}% OFF)`;
+        } else {
+            previewMrpPrice.textContent = "";
+            previewSavingsBadge.style.display = "none";
+        }
+    } else {
+        previewSellingPrice.textContent = "₹0";
+        previewMrpPrice.textContent = "";
+        previewSavingsBadge.style.display = "none";
+    }
+}
+
+priceInput.addEventListener("input", () => updatePricingCalculations("price"));
+mrpInput.addEventListener("input", () => updatePricingCalculations("mrp"));
+discountInput.addEventListener("input", () => updatePricingCalculations("discount"));
+
+// Stock Status Monitor
+const stockInput = document.getElementById("stock");
+const stockStatusText = document.getElementById("stockStatusText");
+
+stockInput.addEventListener("input", () => {
+    const val = parseInt(stockInput.value);
+    if (isNaN(val) || val <= 0) {
+        stockStatusText.textContent = "Out of Stock";
+        stockStatusText.style.color = "var(--adm-danger)";
+    } else if (val <= 10) {
+        stockStatusText.textContent = `Low Stock (${val} left)`;
+        stockStatusText.style.color = "var(--adm-warning)";
+    } else {
+        stockStatusText.textContent = `In Stock (${val} units)`;
+        stockStatusText.style.color = "var(--adm-success)";
+    }
+});
+
+// 6. Enhanced Drag & Drop Image Uploader
+const dropzoneContainer = document.getElementById("dropzoneContainer");
+const fileInput = document.getElementById("imageFile");
+const dropzonePrompt = document.getElementById("dropzonePrompt");
+const previewContainer = document.getElementById("previewContainer");
+const imagePreview = document.getElementById("imagePreview");
+const fileNameLabel = document.getElementById("fileNameLabel");
+const fileSizeLabel = document.getElementById("fileSizeLabel");
+const btnChangePhoto = document.getElementById("btnChangePhoto");
+const btnRemovePhoto = document.getElementById("btnRemovePhoto");
+
+// Click on dropzone triggers file picker
+dropzoneContainer.addEventListener("click", (e) => {
+    if (e.target.closest("#btnRemovePhoto")) return;
+    if (e.target.closest("#btnChangePhoto") || !state.imageFile) {
+        fileInput.click();
+    }
+});
+
+// Drag & Drop Listeners
+["dragenter", "dragover"].forEach(eventName => {
+    dropzoneContainer.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzoneContainer.classList.add("drag-active");
+    });
+});
+
+["dragleave", "drop"].forEach(eventName => {
+    dropzoneContainer.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzoneContainer.classList.remove("drag-active");
+    });
+});
+
+dropzoneContainer.addEventListener("drop", (e) => {
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+        handleFileSelection(files[0]);
+    }
+});
+
+fileInput.addEventListener("change", function() {
+    if (this.files && this.files.length > 0) {
+        handleFileSelection(this.files[0]);
+    }
+});
+
+function handleFileSelection(file) {
+    // Validate File Type
+    const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+        showAlert("Unsupported file format. Please upload JPG, PNG, or WEBP footwear photo.", "error");
+        return;
+    }
+
+    // Validate File Size (Max 5MB)
+    const maxSize = 5 * 1024 * 1024;
+    if (file.size > maxSize) {
+        showAlert("File size exceeds 5MB limit. Please upload a smaller high-res photo.", "error");
+        return;
+    }
+
+    state.imageFile = file;
+    imagePreview.src = URL.createObjectURL(file);
+    fileNameLabel.textContent = file.name;
+    fileSizeLabel.textContent = formatBytes(file.size);
+
+    dropzonePrompt.style.display = "none";
+    previewContainer.style.display = "flex";
+}
+
+function removeSelectedPhoto() {
+    state.imageFile = null;
+    fileInput.value = "";
+    imagePreview.src = "";
+    dropzonePrompt.style.display = "block";
+    previewContainer.style.display = "none";
+}
+
+btnRemovePhoto.addEventListener("click", (e) => {
+    e.stopPropagation();
+    removeSelectedPhoto();
+});
+
+btnChangePhoto.addEventListener("click", (e) => {
+    e.stopPropagation();
+    fileInput.click();
+});
+
+function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / 1048576).toFixed(2) + " MB";
+}
+
+// 7. Status Alerts
+function showAlert(msg, type) {
+    const box = document.getElementById("statusAlertBox");
+    box.style.display = "block";
+    box.textContent = msg;
+    if (type === "success") {
+        box.style.background = "#ecfdf5";
+        box.style.color = "#065f46";
+        box.style.border = "1.5px solid #a7f3d0";
+    } else {
+        box.style.background = "#fef2f2";
+        box.style.color = "#991b1b";
+        box.style.border = "1.5px solid #fecaca";
+    }
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// 8. Submit Form & Validation
+document.getElementById("productForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const btn = document.getElementById("submitBtn");
+    const submitBtnText = document.getElementById("submitBtnText");
+
+    // Client-side Validation Checks
+    const productName = document.getElementById("productName").value.trim();
+    const brandId = document.getElementById("brandId").value;
+    const categoryId = document.getElementById("categoryId").value;
+    const price = parseFloat(document.getElementById("price").value);
+    const stock = parseInt(document.getElementById("stock").value);
+    const description = document.getElementById("description").value.trim();
+
+    if (!productName) {
+        showAlert("Please enter a footwear title / product name.", "error");
+        document.getElementById("productName").focus();
+        return;
+    }
+    if (!brandId) {
+        showAlert("Please select a brand / manufacturer.", "error");
+        document.getElementById("brandId").focus();
+        return;
+    }
+    if (!categoryId) {
+        showAlert("Please select a product category.", "error");
+        document.getElementById("categoryId").focus();
+        return;
+    }
+    if (isNaN(price) || price <= 0) {
+        showAlert("Please enter a valid positive selling price (₹).", "error");
+        document.getElementById("price").focus();
+        return;
+    }
+    if (isNaN(stock) || stock < 0) {
+        showAlert("Please enter an initial stock quantity (0 or greater).", "error");
+        document.getElementById("stock").focus();
+        return;
+    }
+    if (state.selectedSizes.length === 0) {
+        showAlert("Please select at least one available shoe size.", "error");
+        return;
+    }
+    if (state.selectedColors.length === 0) {
+        showAlert("Please select or add at least one color variant.", "error");
+        return;
+    }
+    if (!description) {
+        showAlert("Please enter product specifications & description.", "error");
+        document.getElementById("description").focus();
+        return;
+    }
+    if (!state.imageFile) {
+        showAlert("Please upload or drag & drop a shoe product photography image.", "error");
+        dropzoneContainer.scrollIntoView({ behavior: "smooth" });
+        return;
+    }
+
+    btn.disabled = true;
+    submitBtnText.textContent = "Uploading Photography & Publishing...";
+
+    try {
+        // Step 1: Upload Product Photography
+        const formData = new FormData();
+        formData.append("imageFile", state.imageFile);
+
+        const uploadRes = await fetch("/api/admin/products/upload-image", {
+            method: "POST",
+            body: formData
+        });
+
+        const uploadData = await uploadRes.json();
+        if (!uploadRes.ok || !uploadData.success) {
+            throw new Error(uploadData.message || "Failed to upload footwear image.");
+        }
+
+        const uploadedImage = uploadData.image || "running.jpg";
+
+        // Step 2: Post Product Record to Store Catalog
+        const params = new URLSearchParams();
+        params.append("productName", productName);
+        params.append("brandId", brandId);
+        params.append("categoryId", categoryId);
+        params.append("subCategory", document.getElementById("subCategory").value.trim() || "Footwear");
+        params.append("description", description);
+        params.append("price", price);
+        params.append("originalPrice", document.getElementById("originalPrice").value || price);
+        params.append("discountPercent", document.getElementById("discountPercent").value || "0");
+        params.append("sizes", state.selectedSizes.join(", "));
+        params.append("colors", state.selectedColors.join(", "));
+        params.append("stock", stock);
+        params.append("image", uploadedImage);
+
+        const saveRes = await fetch("/api/admin/products/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: params.toString()
+        });
+
+        const saveData = await saveRes.json();
+        if (!saveData.success) {
+            throw new Error(saveData.message || "Failed to publish footwear listing.");
+        }
+
+        showAlert("🎉 Product successfully published to the store catalog! Redirecting...", "success");
+
+        setTimeout(() => {
+            window.location.href = "/admin-view-products.html";
+        }, 1500);
+
+    } catch (err) {
+        showAlert(err.message || "An error occurred while saving product", "error");
+        btn.disabled = false;
+        submitBtnText.textContent = "Publish Product to Store";
+    }
+});
+
+// Initialize on load
+document.addEventListener("DOMContentLoaded", () => {
+    loadDropdowns();
+    renderColorTags();
+    updateSizesHiddenInput();
+});
+</script>
+
+</body>
+</html>

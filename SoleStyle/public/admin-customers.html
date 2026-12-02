@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Customer Accounts & Directory</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-main-wrapper">
+
+    <!-- Top Header -->
+    <header class="admin-top-header">
+        <div class="header-left-group">
+            <button class="btn-mobile-hamburger" id="btnMobileHamburger" aria-label="Open Navigation">☰</button>
+            <h2 class="admin-header-title">Customer Accounts</h2>
+        </div>
+
+        <div class="header-right-group">
+            <button onclick="loadCustomers()" class="btn-action-sm btn-action-edit" style="display: inline-flex; align-items: center; gap: 6px;">
+                <span>🔄</span>
+                <span>Refresh Directory</span>
+            </button>
+            <a href="/admin-orders.html" class="btn-action-sm btn-action-primary" style="display: inline-flex; align-items: center; gap: 6px;">
+                <span>📦</span>
+                <span>View Orders</span>
+            </a>
+            <a href="/index.html" class="btn-view-storefront" target="_blank" title="View Store">
+                <span>🏪</span>
+                <span>View Store</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="admin-content-area">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a href="/admin-dashboard.html">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-active">Customer Accounts</span>
+        </nav>
+
+        <!-- Page Heading Row -->
+        <div class="page-title-row" style="margin-bottom: 24px;">
+            <div>
+                <h1>Registered Customer Directory</h1>
+                <p>Monitor verified shopper accounts, order volume, transaction lifetime value, and account access.</p>
+            </div>
+            <div id="customerSummaryBadge" style="font-size: 13.5px; font-weight: 700; color: #0284c7; background: #e0f2fe; border: 1px solid #bae6fd; padding: 6px 16px; border-radius: 9999px;">
+                Loading shoppers...
+            </div>
+        </div>
+
+        <!-- Metric Statistics Cards Row -->
+        <div class="stat-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 26px;">
+            <!-- Stat 1: Total Customers -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(59,130,246,0.1); color: var(--adm-info);">👥</div>
+                    <span class="stat-trend trend-neutral">Registered</span>
+                </div>
+                <div class="stat-card-value" id="statTotalCustomers">--</div>
+                <div class="stat-card-label">Total Shopper Accounts</div>
+            </div>
+
+            <!-- Stat 2: Active Accounts -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(16,185,129,0.1); color: var(--adm-success);">✅</div>
+                    <span class="stat-trend trend-up">Active Access</span>
+                </div>
+                <div class="stat-card-value" id="statActiveCustomers">--</div>
+                <div class="stat-card-label">Verified Active Users</div>
+            </div>
+
+            <!-- Stat 3: Total Orders Placed -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(249,115,22,0.1); color: var(--adm-primary);">🛍️</div>
+                    <span class="stat-trend trend-neutral">Fulfillment</span>
+                </div>
+                <div class="stat-card-value" id="statTotalOrders">--</div>
+                <div class="stat-card-label">Total Customer Orders</div>
+            </div>
+
+            <!-- Stat 4: Total Customer Spend -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(139,92,246,0.1); color: var(--adm-purple);">💳</div>
+                    <span class="stat-trend trend-up">Revenue LTV</span>
+                </div>
+                <div class="stat-card-value" id="statTotalSpend">₹0</div>
+                <div class="stat-card-label">Total Lifetime Value</div>
+            </div>
+        </div>
+
+        <!-- Global Status Alert Box -->
+        <div id="customerAlertBox" style="display: none; padding: 14px 20px; border-radius: var(--adm-radius-md); margin-bottom: 22px; font-size: 14px; font-weight: 600; box-shadow: var(--adm-shadow-subtle);"></div>
+
+        <!-- Filter & Search Toolbar Card -->
+        <div class="table-panel-card" style="margin-bottom: 22px; padding: 20px 24px;">
+            <div class="table-toolbar" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;">
+                <!-- Search Input -->
+                <div style="position: relative; flex: 1; min-width: 260px; max-width: 380px;">
+                    <input type="text" id="searchCustomerInput" class="form-input-styled" placeholder="Search customer name, email, mobile..." style="height: 40px; padding-left: 36px; font-size: 13.5px;">
+                    <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--adm-text-muted); font-size: 14px; pointer-events: none;">🔍</span>
+                </div>
+
+                <!-- Sort & Filter Dropdowns -->
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                    <select id="filterStatusSelect" class="form-input-styled" style="height: 40px; width: auto; font-size: 13px;">
+                        <option value="">All Statuses</option>
+                        <option value="Active">Active Accounts</option>
+                        <option value="Suspended">Suspended Accounts</option>
+                    </select>
+
+                    <select id="sortCustomerSelect" class="form-input-styled" style="height: 40px; width: auto; font-size: 13px;">
+                        <option value="name-asc">Name (A → Z)</option>
+                        <option value="name-desc">Name (Z → A)</option>
+                        <option value="orders-desc">Most Orders</option>
+                        <option value="spent-desc">Highest LTV</option>
+                        <option value="id-desc">Newest Registered</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Accounts Table Card -->
+        <div class="table-panel-card">
+            <div class="table-responsive-box">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">User ID</th>
+                            <th>Customer Profile</th>
+                            <th>Email Address</th>
+                            <th>Mobile Number</th>
+                            <th>Registration Date</th>
+                            <th>Orders Placed</th>
+                            <th>Account Status</th>
+                            <th style="text-align: right; width: 180px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerTableBody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 40px; color: var(--adm-text-muted);">
+                                <div style="font-size: 24px; margin-bottom: 8px;">⏳</div>
+                                <strong>Loading customer accounts...</strong>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table Footer with Pagination -->
+            <div style="padding: 16px 24px; border-top: 1px solid var(--adm-border); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; font-size: 13px; color: var(--adm-text-muted);">
+                <span id="customerPaginationInfo">Showing 0 of 0 customers</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" id="btnPrevCustPage" class="btn-action-sm btn-action-edit" style="padding: 6px 14px; font-size: 12px;" disabled>Previous</button>
+                    <span id="custPageIndicator" style="font-weight: 700; color: var(--adm-text-main); padding: 0 4px;">1</span>
+                    <button type="button" id="btnNextCustPage" class="btn-action-sm btn-action-edit" style="padding: 6px 14px; font-size: 12px;">Next</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+</div>
+
+<!-- ================= MODAL: CUSTOMER PROFILE DETAILS ================= -->
+<div class="admin-modal-overlay" id="customerDetailsModal">
+    <div class="admin-modal-dialog">
+        <div class="admin-modal-header">
+            <div class="admin-modal-title">
+                <span>👤</span>
+                <span>Customer Profile Details</span>
+            </div>
+            <button type="button" class="admin-modal-close-btn" onclick="closeModal('customerDetailsModal')">&times;</button>
+        </div>
+        <div class="admin-modal-body" id="customerDetailsBody">
+            <!-- Dynamic Customer Profile Content -->
+        </div>
+        <div class="admin-modal-footer">
+            <button type="button" class="btn-action-sm btn-action-primary" onclick="closeModal('customerDetailsModal')">Close Profile</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================= MODAL: CUSTOMER ORDER HISTORY ================= -->
+<div class="admin-modal-overlay" id="customerOrdersModal">
+    <div class="admin-modal-dialog" style="max-width: 720px;">
+        <div class="admin-modal-header">
+            <div class="admin-modal-title">
+                <span>🛍️</span>
+                <span id="customerOrdersModalTitle">Customer Order History</span>
+            </div>
+            <button type="button" class="admin-modal-close-btn" onclick="closeModal('customerOrdersModal')">&times;</button>
+        </div>
+        <div class="admin-modal-body" id="customerOrdersBody">
+            <!-- Dynamic Order History Content -->
+        </div>
+        <div class="admin-modal-footer">
+            <button type="button" class="btn-action-sm btn-action-primary" onclick="closeModal('customerOrdersModal')">Done</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+
+<script>
+// ========================================================
+// SOLESTYLE CUSTOMER MANAGEMENT CONTROLLER
+// Search, Sort, Metrics, Profile Modal & Access Control
+// ========================================================
+
+let allCustomers = [];
+let allOrders = [];
+let filteredCustomers = [];
+let currentCustPage = 1;
+const custPerPage = 8;
+
+function showCustomerAlert(msg, type = "success") {
+    const box = document.getElementById("customerAlertBox");
+    box.style.display = "block";
+    box.textContent = msg;
+    if (type === "success") {
+        box.style.background = "#ecfdf5";
+        box.style.color = "#065f46";
+        box.style.border = "1.5px solid #a7f3d0";
+    } else {
+        box.style.background = "#fef2f2";
+        box.style.color = "#991b1b";
+        box.style.border = "1.5px solid #fecaca";
+    }
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove("active");
+}
+
+function openModal(modalId) {
+    document.getElementById(modalId).classList.add("active");
+}
+
+// 1. Load Customers & Orders from Backend
+async function loadCustomers() {
+    try {
+        const [custRes, ordRes] = await Promise.all([
+            fetch("/api/admin/customers"),
+            fetch("/api/admin/orders")
+        ]);
+
+        if (custRes.status === 401 || ordRes.status === 401) {
+            window.location.href = "/admin-login.html";
+            return;
+        }
+
+        const custData = await custRes.json();
+        const ordData = await ordRes.json();
+
+        allCustomers = Array.isArray(custData) ? custData : (custData.customers || []);
+        allOrders = Array.isArray(ordData) ? ordData : (ordData.orders || []);
+
+        updateCustomerMetrics();
+        applyCustomerFilters();
+
+    } catch (e) {
+        document.getElementById("customerTableBody").innerHTML = `
+            <tr>
+                <td colspan="8" style="text-align: center; color: var(--adm-danger); padding: 35px 20px;">
+                    <div style="font-size: 26px; margin-bottom: 6px;">⚠️</div>
+                    <strong>Failed to load customer directory.</strong>
+                    <p style="font-size: 12px; margin-top: 4px;">Please check admin session credentials and refresh.</p>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// 2. Update Metrics Statistics
+function updateCustomerMetrics() {
+    const totalCust = allCustomers.length;
+    const activeCust = allCustomers.filter(c => (c.status || "Active") === "Active").length;
+    const totalOrders = allCustomers.reduce((sum, c) => sum + (c.orderCount || 0), 0);
+    const totalSpent = allCustomers.reduce((sum, c) => sum + (c.totalSpent || 0), 0);
+
+    document.getElementById("statTotalCustomers").textContent = totalCust;
+    document.getElementById("statActiveCustomers").textContent = activeCust;
+    document.getElementById("statTotalOrders").textContent = totalOrders;
+    document.getElementById("statTotalSpend").textContent = "₹" + totalSpent.toLocaleString("en-IN");
+    document.getElementById("customerSummaryBadge").textContent = `● ${totalCust} Verified Shoppers`;
+}
+
+// 3. Filter & Sort Logic
+function applyCustomerFilters() {
+    const query = document.getElementById("searchCustomerInput").value.trim().toLowerCase();
+    const statusFilter = document.getElementById("filterStatusSelect").value;
+    const sortVal = document.getElementById("sortCustomerSelect").value;
+
+    filteredCustomers = allCustomers.filter(c => {
+        const matchesQuery = !query ||
+            (c.customerName && c.customerName.toLowerCase().includes(query)) ||
+            (c.email && c.email.toLowerCase().includes(query)) ||
+            (c.phone && c.phone.includes(query)) ||
+            (c.city && c.city.toLowerCase().includes(query)) ||
+            String(c.customerId).includes(query);
+
+        const currentStatus = c.status || "Active";
+        const matchesStatus = !statusFilter || currentStatus === statusFilter;
+
+        return matchesQuery && matchesStatus;
+    });
+
+    // Sorting
+    filteredCustomers.sort((a, b) => {
+        if (sortVal === "name-asc") return (a.customerName || "").localeCompare(b.customerName || "");
+        if (sortVal === "name-desc") return (b.customerName || "").localeCompare(a.customerName || "");
+        if (sortVal === "orders-desc") return (b.orderCount || 0) - (a.orderCount || 0);
+        if (sortVal === "spent-desc") return (b.totalSpent || 0) - (a.totalSpent || 0);
+        if (sortVal === "id-desc") return b.customerId - a.customerId;
+        return 0;
+    });
+
+    currentCustPage = 1;
+    renderCustomerTable();
+}
+
+// 4. Render Customer Directory Table
+function renderCustomerTable() {
+    const tbody = document.getElementById("customerTableBody");
+    const total = filteredCustomers.length;
+
+    if (total === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 40px 20px; color: var(--adm-text-muted);">
+                    <div style="font-size: 30px; margin-bottom: 8px;">👥</div>
+                    <strong style="font-size: 15px; color: var(--adm-text-main);">No matching customer accounts found</strong>
+                    <p style="font-size: 13px; margin-top: 4px;">Try searching with a different name, email, or status filter.</p>
+                </td>
+            </tr>
+        `;
+        document.getElementById("customerPaginationInfo").textContent = `Showing 0 of ${allCustomers.length} customers`;
+        document.getElementById("btnPrevCustPage").disabled = true;
+        document.getElementById("btnNextCustPage").disabled = true;
+        return;
+    }
+
+    const totalPages = Math.ceil(total / custPerPage);
+    if (currentCustPage > totalPages) currentCustPage = totalPages;
+
+    const startIdx = (currentCustPage - 1) * custPerPage;
+    const endIdx = Math.min(startIdx + custPerPage, total);
+    const pageItems = filteredCustomers.slice(startIdx, endIdx);
+
+    tbody.innerHTML = "";
+    pageItems.forEach(c => {
+        const tr = document.createElement("tr");
+        const status = c.status || "Active";
+        const isSuspended = status === "Suspended";
+        const initial = (c.customerName || "U").charAt(0).toUpperCase();
+
+        tr.innerHTML = `
+            <td>
+                <span style="font-weight: 750; color: var(--adm-text-muted); font-size: 12.5px;">#CUST-${String(c.customerId).padStart(3, '0')}</span>
+            </td>
+            <td>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); border: 1.5px solid var(--adm-border); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--adm-primary); font-size: 14px; flex-shrink: 0;">
+                        ${initial}
+                    </div>
+                    <div>
+                        <strong style="font-size: 13.5px; color: var(--adm-text-main); display: block;">${escapeHtml(c.customerName || 'Shopper')}</strong>
+                        <span style="font-size: 12px; color: var(--adm-text-muted);">${escapeHtml(c.city || 'India')}</span>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <span style="font-size: 13px; color: var(--adm-text-main);">${escapeHtml(c.email || 'N/A')}</span>
+            </td>
+            <td>
+                <span style="font-size: 13px; color: var(--adm-text-muted);">${escapeHtml(c.phone || 'N/A')}</span>
+            </td>
+            <td>
+                <span style="font-size: 12.5px; color: var(--adm-text-muted);">${escapeHtml(c.registeredAt || 'Nov 2026')}</span>
+            </td>
+            <td>
+                <button type="button" class="brand-product-pill ${c.orderCount > 0 ? '' : 'zero-count'}" style="cursor: pointer; border: none;" onclick="openCustomerOrdersModal(${c.customerId})">
+                    <span>🛍️</span>
+                    <span>${c.orderCount || 0} ${c.orderCount === 1 ? 'Order' : 'Orders'}</span>
+                </button>
+            </td>
+            <td>
+                <span class="status-pill-badge ${isSuspended ? 'badge-cancelled' : 'badge-delivered'}">
+                    <span>●</span>
+                    <span>${status}</span>
+                </span>
+            </td>
+            <td style="text-align: right;">
+                <div style="display: flex; gap: 6px; justify-content: flex-end;">
+                    <button type="button" class="btn-action-sm btn-action-edit" title="View Profile" style="padding: 5px 10px; font-size: 12px;" onclick="openCustomerProfileModal(${c.customerId})">
+                        <span>👁️</span>
+                        <span>Profile</span>
+                    </button>
+                    <button type="button" class="btn-action-sm ${isSuspended ? 'btn-action-primary' : 'btn-action-delete'}" style="padding: 5px 10px; font-size: 12px;" onclick="toggleCustomerAccountStatus(${c.customerId}, '${escapeJs(c.customerName)}')">
+                        ${isSuspended ? 'Activate' : 'Suspend'}
+                    </button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("customerPaginationInfo").textContent = `Showing ${startIdx + 1}–${endIdx} of ${total} customers`;
+    document.getElementById("custPageIndicator").textContent = `${currentCustPage} / ${totalPages}`;
+    document.getElementById("btnPrevCustPage").disabled = currentCustPage <= 1;
+    document.getElementById("btnNextCustPage").disabled = currentCustPage >= totalPages;
+}
+
+// 5. Pagination Buttons
+document.getElementById("btnPrevCustPage").addEventListener("click", () => {
+    if (currentCustPage > 1) {
+        currentCustPage--;
+        renderCustomerTable();
+    }
+});
+
+document.getElementById("btnNextCustPage").addEventListener("click", () => {
+    const totalPages = Math.ceil(filteredCustomers.length / custPerPage);
+    if (currentCustPage < totalPages) {
+        currentCustPage++;
+        renderCustomerTable();
+    }
+});
+
+document.getElementById("searchCustomerInput").addEventListener("input", applyCustomerFilters);
+document.getElementById("filterStatusSelect").addEventListener("change", applyCustomerFilters);
+document.getElementById("sortCustomerSelect").addEventListener("change", applyCustomerFilters);
+
+// 6. View Customer Profile Modal
+function openCustomerProfileModal(customerId) {
+    const c = allCustomers.find(cust => cust.customerId === customerId);
+    if (!c) return;
+
+    document.getElementById("customerDetailsBody").innerHTML = `
+        <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 20px; padding: 16px; background: #f8fafc; border: 1px solid var(--adm-border); border-radius: var(--adm-radius-md);">
+            <div style="width: 54px; height: 54px; border-radius: 50%; background: linear-gradient(135deg, var(--adm-primary) 0%, #ea580c 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800;">
+                ${(c.customerName || 'U').charAt(0).toUpperCase()}
+            </div>
+            <div>
+                <h3 style="font-size: 18px; font-weight: 800; color: var(--adm-text-main); margin-bottom: 4px;">${escapeHtml(c.customerName)}</h3>
+                <span class="status-pill-badge ${(c.status || 'Active') === 'Suspended' ? 'badge-cancelled' : 'badge-delivered'}">
+                    ● ${c.status || 'Active Account'}
+                </span>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px;">
+            <div style="background: #ffffff; border: 1px solid var(--adm-border); padding: 12px 14px; border-radius: 8px;">
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Email Address</span>
+                <div style="font-weight: 600; color: var(--adm-text-main); margin-top: 3px;">${escapeHtml(c.email || 'N/A')}</div>
+            </div>
+            <div style="background: #ffffff; border: 1px solid var(--adm-border); padding: 12px 14px; border-radius: 8px;">
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Mobile Number</span>
+                <div style="font-weight: 600; color: var(--adm-text-main); margin-top: 3px;">${escapeHtml(c.phone || 'N/A')}</div>
+            </div>
+            <div style="background: #ffffff; border: 1px solid var(--adm-border); padding: 12px 14px; border-radius: 8px;">
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Shipping City</span>
+                <div style="font-weight: 600; color: var(--adm-text-main); margin-top: 3px;">${escapeHtml(c.city || 'India')}</div>
+            </div>
+            <div style="background: #ffffff; border: 1px solid var(--adm-border); padding: 12px 14px; border-radius: 8px;">
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Registration Date</span>
+                <div style="font-weight: 600; color: var(--adm-text-main); margin-top: 3px;">${escapeHtml(c.registeredAt || 'Nov 2026')}</div>
+            </div>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid var(--adm-border); border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span style="font-size: 12px; color: var(--adm-text-muted);">Total Orders Placed</span>
+                <div style="font-size: 18px; font-weight: 800; color: var(--adm-text-main);">${c.orderCount || 0} Orders</div>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 12px; color: var(--adm-text-muted);">Lifetime Spend (LTV)</span>
+                <div style="font-size: 18px; font-weight: 900; color: var(--adm-success);">₹${(c.totalSpent || 0).toLocaleString('en-IN')}</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 16px; font-size: 12px; color: var(--adm-text-muted); display: flex; align-items: center; gap: 6px;">
+            <span>🛡️</span>
+            <span>Security Policy: Customer passwords are encrypted with one-way cryptographic hashing and are never revealed.</span>
+        </div>
+    `;
+
+    openModal("customerDetailsModal");
+}
+
+// 7. View Customer Order History Modal
+function openCustomerOrdersModal(customerId) {
+    const c = allCustomers.find(cust => cust.customerId === customerId);
+    if (!c) return;
+
+    document.getElementById("customerOrdersModalTitle").textContent = `Orders by ${c.customerName}`;
+    const customerOrders = allOrders.filter(o => o.customerId === customerId || o.email === c.email || o.phone === c.phone);
+
+    const container = document.getElementById("customerOrdersBody");
+
+    if (customerOrders.length === 0) {
+        container.innerHTML = `
+            <div style="text-align: center; padding: 30px; color: var(--adm-text-muted);">
+                <div style="font-size: 26px; margin-bottom: 8px;">🛍️</div>
+                <strong style="color: var(--adm-text-main);">No order records found for this shopper</strong>
+                <p style="font-size: 12.5px; margin-top: 4px;">This customer has registered but hasn't placed an order yet.</p>
+            </div>
+        `;
+    } else {
+        let rows = "";
+        customerOrders.forEach(o => {
+            rows += `
+                <tr>
+                    <td><strong>#${o.orderId}</strong></td>
+                    <td>${escapeHtml(o.orderDate || 'Recent')}</td>
+                    <td>₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}</td>
+                    <td><span class="status-pill-badge badge-${(o.orderStatus || 'Pending').toLowerCase()}">● ${escapeHtml(o.orderStatus || 'Pending')}</span></td>
+                    <td>${escapeHtml(o.paymentMethod || 'COD')}</td>
+                </tr>
+            `;
+        });
+
+        container.innerHTML = `
+            <div class="table-responsive-box">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    openModal("customerOrdersModal");
+}
+
+// 8. Toggle Customer Account Status
+async function toggleCustomerAccountStatus(customerId, customerName) {
+    const c = allCustomers.find(cust => cust.customerId === customerId);
+    if (!c) return;
+
+    const currentStatus = c.status || "Active";
+    const newStatus = (currentStatus === "Suspended") ? "Active" : "Suspended";
+
+    const confirmed = confirm(`Are you sure you want to change account status of "${customerName}" to ${newStatus}?`);
+    if (!confirmed) return;
+
+    try {
+        const body = new URLSearchParams({ customerId });
+        const res = await fetch("/api/admin/customers/toggle-status", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: body.toString()
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            c.status = result.status;
+            showCustomerAlert(`Customer account is now ${result.status}`, "success");
+            updateCustomerMetrics();
+            renderCustomerTable();
+        } else {
+            alert(result.message || "Failed to change status");
+        }
+    } catch (e) {
+        alert("Error connecting to server.");
+    }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+}
+
+function escapeJs(str) {
+    return (str || "").replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+document.addEventListener("DOMContentLoaded", loadCustomers);
+</script>
+
+</body>
+</html>

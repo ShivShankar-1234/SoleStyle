@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Manage Customer Orders</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-main-wrapper">
+
+    <!-- Top Header -->
+    <header class="admin-top-header">
+        <div class="header-left-group">
+            <button class="btn-mobile-hamburger" id="btnMobileHamburger" aria-label="Open Navigation">☰</button>
+            <h2 class="admin-header-title">Orders Management</h2>
+        </div>
+
+        <div class="header-right-group">
+            <button onclick="loadOrders()" class="btn-action-sm btn-action-edit" style="display: inline-flex; align-items: center; gap: 6px;">
+                <span>🔄</span>
+                <span>Refresh Orders</span>
+            </button>
+            <a href="/index.html" class="btn-view-storefront" target="_blank" title="View Storefront">
+                <span>🏪</span>
+                <span>View Store</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="admin-content-area">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a href="/admin-dashboard.html">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-active">Orders Management</span>
+        </nav>
+
+        <!-- Page Heading Row -->
+        <div class="page-title-row" style="margin-bottom: 24px;">
+            <div>
+                <h1>Customer Transactions & Order Fulfillment</h1>
+                <p>Track customer purchases, update dispatch lifecycle, verify payments, and manage order shipments.</p>
+            </div>
+            <div id="orderStatusCountBadge" style="font-size: 13.5px; font-weight: 700; color: #16a34a; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px 16px; border-radius: 9999px;">
+                Loading orders...
+            </div>
+        </div>
+
+        <!-- Metric Statistics Cards Row -->
+        <div class="stat-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 26px;">
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(59,130,246,0.1); color: var(--adm-info);">📦</div>
+                    <span class="stat-trend trend-neutral">Total</span>
+                </div>
+                <div class="stat-card-value" id="statOrdersTotal">0</div>
+                <div class="stat-card-label">Total Orders Placed</div>
+            </div>
+
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(245,158,11,0.1); color: var(--adm-warning);">⏳</div>
+                    <span class="stat-trend" style="color: #d97706; font-weight: 700;">Awaiting</span>
+                </div>
+                <div class="stat-card-value" id="statOrdersPending" style="color: #d97706;">0</div>
+                <div class="stat-card-label">Pending Verification</div>
+            </div>
+
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(139,92,246,0.1); color: var(--adm-purple);">⚙️</div>
+                    <span class="stat-trend trend-neutral">Processing</span>
+                </div>
+                <div class="stat-card-value" id="statOrdersConfirmed" style="color: var(--adm-purple);">0</div>
+                <div class="stat-card-label">Confirmed Orders</div>
+            </div>
+
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(59,130,246,0.1); color: var(--adm-info);">🚚</div>
+                    <span class="stat-trend trend-neutral">In Transit</span>
+                </div>
+                <div class="stat-card-value" id="statOrdersShipped" style="color: var(--adm-info);">0</div>
+                <div class="stat-card-label">Shipped Dispatches</div>
+            </div>
+
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(16,185,129,0.1); color: var(--adm-success);">✅</div>
+                    <span class="stat-trend trend-up">Fulfilled</span>
+                </div>
+                <div class="stat-card-value" id="statOrdersDelivered" style="color: var(--adm-success);">0</div>
+                <div class="stat-card-label">Delivered Orders</div>
+            </div>
+
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(239,68,68,0.1); color: var(--adm-danger);">❌</div>
+                    <span class="stat-trend" style="color: #ef4444; font-weight: 700;">Voided</span>
+                </div>
+                <div class="stat-card-value" id="statOrdersCancelled" style="color: #ef4444;">0</div>
+                <div class="stat-card-label">Cancelled Orders</div>
+            </div>
+        </div>
+
+        <!-- Global Status Alert Box -->
+        <div id="ordersAlertBox" style="display: none; padding: 14px 20px; border-radius: var(--adm-radius-md); margin-bottom: 22px; font-size: 14px; font-weight: 600; box-shadow: var(--adm-shadow-subtle);"></div>
+
+        <!-- Filter & Search Toolbar Card -->
+        <div class="table-panel-card" style="margin-bottom: 22px; padding: 20px 24px;">
+            <div class="table-toolbar" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;">
+                <!-- Search Input -->
+                <div style="position: relative; flex: 1; min-width: 260px; max-width: 360px;">
+                    <input type="text" id="searchOrderInput" class="form-input-styled" placeholder="Search Order ID, customer, phone..." style="height: 40px; padding-left: 36px; font-size: 13.5px;">
+                    <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--adm-text-muted); font-size: 14px; pointer-events: none;">🔍</span>
+                </div>
+
+                <!-- Status Tabs -->
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="orderFilterTabs">
+                    <button type="button" class="status-pill-badge badge-shipped ord-tab active" data-status="All" style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;">All Orders</button>
+                    <button type="button" class="status-pill-badge badge-pending ord-tab" data-status="Pending" style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;">Pending</button>
+                    <button type="button" class="status-pill-badge badge-confirmed ord-tab" data-status="Confirmed" style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;">Confirmed</button>
+                    <button type="button" class="status-pill-badge badge-shipped ord-tab" data-status="Shipped" style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;">Shipped</button>
+                    <button type="button" class="status-pill-badge badge-delivered ord-tab" data-status="Delivered" style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;">Delivered</button>
+                    <button type="button" class="status-pill-badge badge-cancelled ord-tab" data-status="Cancelled" style="cursor: pointer; padding: 8px 14px; font-size: 12.5px;">Cancelled</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Table Card -->
+        <div class="table-panel-card">
+            <div class="table-responsive-box">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 80px;">Order ID</th>
+                            <th>Customer & Shipping</th>
+                            <th>Footwear Items</th>
+                            <th>Total Amount</th>
+                            <th>Payment</th>
+                            <th>Order Date</th>
+                            <th>Fulfillment Status</th>
+                            <th style="text-align: right; width: 170px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 40px; color: var(--adm-text-muted);">
+                                <div style="font-size: 24px; margin-bottom: 8px;">⏳</div>
+                                <strong>Loading customer orders...</strong>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table Footer with Pagination -->
+            <div style="padding: 16px 24px; border-top: 1px solid var(--adm-border); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; font-size: 13px; color: var(--adm-text-muted);">
+                <span id="ordersPaginationInfo">Showing 0 of 0 orders</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" id="btnPrevOrdPage" class="btn-action-sm btn-action-edit" style="padding: 6px 14px; font-size: 12px;" disabled>Previous</button>
+                    <span id="ordPageIndicator" style="font-weight: 700; color: var(--adm-text-main); padding: 0 4px;">1</span>
+                    <button type="button" id="btnNextOrdPage" class="btn-action-sm btn-action-edit" style="padding: 6px 14px; font-size: 12px;">Next</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+</div>
+
+<!-- ================= MODAL: ORDER DETAILS ================= -->
+<div class="admin-modal-overlay" id="orderDetailsModal">
+    <div class="admin-modal-dialog" style="max-width: 760px;">
+        <div class="admin-modal-header">
+            <div class="admin-modal-title">
+                <span>📦</span>
+                <span id="orderDetailsModalTitle">Order Specifications</span>
+            </div>
+            <button type="button" class="admin-modal-close-btn" onclick="closeModal('orderDetailsModal')">&times;</button>
+        </div>
+        <div class="admin-modal-body" id="orderDetailsModalBody">
+            <!-- Dynamic Order Content -->
+        </div>
+        <div class="admin-modal-footer">
+            <button type="button" class="btn-action-sm btn-action-edit" onclick="closeModal('orderDetailsModal')">Close</button>
+            <button type="button" class="btn-action-sm btn-action-primary" onclick="saveModalOrderStatus()">Save Status</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+
+<script>
+// ========================================================
+// SOLESTYLE ORDERS MANAGEMENT CONTROLLER
+// Metrics, Filter Tabs, Modal Details, Status Update & Synchronization
+// ========================================================
+
+let allOrders = [];
+let filteredOrders = [];
+let currentOrdPage = 1;
+const ordPerPage = 8;
+let currentStatusFilter = "All";
+let activeModalOrderId = null;
+
+function showOrdersAlert(msg, type = "success") {
+    const box = document.getElementById("ordersAlertBox");
+    box.style.display = "block";
+    box.textContent = msg;
+    if (type === "success") {
+        box.style.background = "#ecfdf5";
+        box.style.color = "#065f46";
+        box.style.border = "1.5px solid #a7f3d0";
+    } else {
+        box.style.background = "#fef2f2";
+        box.style.color = "#991b1b";
+        box.style.border = "1.5px solid #fecaca";
+    }
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove("active");
+}
+
+function openModal(modalId) {
+    document.getElementById(modalId).classList.add("active");
+}
+
+// 1. Load Orders from Backend
+async function loadOrders() {
+    try {
+        const res = await fetch("/api/admin/orders");
+        if (res.status === 401) {
+            window.location.href = "/admin-login.html";
+            return;
+        }
+
+        const data = await res.json();
+        allOrders = Array.isArray(data) ? data : (data.orders || []);
+
+        updateOrderMetrics();
+        applyOrderFilters();
+
+    } catch (e) {
+        document.getElementById("ordersTableBody").innerHTML = `
+            <tr>
+                <td colspan="8" style="text-align: center; color: var(--adm-danger); padding: 35px 20px;">
+                    <div style="font-size: 26px; margin-bottom: 6px;">⚠️</div>
+                    <strong>Failed to load order records.</strong>
+                    <p style="font-size: 12px; margin-top: 4px;">Please verify backend connection and refresh.</p>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// 2. Compute Real Metrics
+function updateOrderMetrics() {
+    const total = allOrders.length;
+    let pending = 0, confirmed = 0, shipped = 0, delivered = 0, cancelled = 0;
+
+    allOrders.forEach(o => {
+        const status = (o.orderStatus || "Pending").toLowerCase();
+        if (status === "pending") pending++;
+        else if (status === "confirmed" || status === "processing") confirmed++;
+        else if (status === "shipped") shipped++;
+        else if (status === "delivered") delivered++;
+        else if (status === "cancelled") cancelled++;
+    });
+
+    document.getElementById("statOrdersTotal").textContent = total;
+    document.getElementById("statOrdersPending").textContent = pending;
+    document.getElementById("statOrdersConfirmed").textContent = confirmed;
+    document.getElementById("statOrdersShipped").textContent = shipped;
+    document.getElementById("statOrdersDelivered").textContent = delivered;
+    document.getElementById("statOrdersCancelled").textContent = cancelled;
+
+    document.getElementById("orderStatusCountBadge").textContent = `● ${total} Orders in System`;
+}
+
+// 3. Filter & Search Logic
+function applyOrderFilters() {
+    const query = document.getElementById("searchOrderInput").value.trim().toLowerCase();
+
+    filteredOrders = allOrders.filter(o => {
+        const status = (o.orderStatus || "Pending").toLowerCase();
+        const matchesQuery = !query ||
+            String(o.orderId).includes(query) ||
+            (o.customerName && o.customerName.toLowerCase().includes(query)) ||
+            (o.email && o.email.toLowerCase().includes(query)) ||
+            (o.phone && o.phone.includes(query)) ||
+            (o.city && o.city.toLowerCase().includes(query));
+
+        let matchesStatus = true;
+        if (currentStatusFilter !== "All") {
+            matchesStatus = status === currentStatusFilter.toLowerCase();
+        }
+
+        return matchesQuery && matchesStatus;
+    });
+
+    currentOrdPage = 1;
+    renderOrdersTable();
+}
+
+// 4. Render Orders Table
+function renderOrdersTable() {
+    const tbody = document.getElementById("ordersTableBody");
+    const total = filteredOrders.length;
+
+    if (total === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 40px 20px; color: var(--adm-text-muted);">
+                    <div style="font-size: 30px; margin-bottom: 8px;">📦</div>
+                    <strong style="font-size: 15px; color: var(--adm-text-main);">No matching order records found</strong>
+                    <p style="font-size: 13px; margin-top: 4px;">Try searching with a different order ID, phone number, or status tab.</p>
+                </td>
+            </tr>
+        `;
+        document.getElementById("ordersPaginationInfo").textContent = `Showing 0 of ${allOrders.length} orders`;
+        document.getElementById("btnPrevOrdPage").disabled = true;
+        document.getElementById("btnNextOrdPage").disabled = true;
+        return;
+    }
+
+    const totalPages = Math.ceil(total / ordPerPage);
+    if (currentOrdPage > totalPages) currentOrdPage = totalPages;
+
+    const startIdx = (currentOrdPage - 1) * ordPerPage;
+    const endIdx = Math.min(startIdx + ordPerPage, total);
+    const pageItems = filteredOrders.slice(startIdx, endIdx);
+
+    tbody.innerHTML = "";
+    pageItems.forEach(o => {
+        const tr = document.createElement("tr");
+        const status = o.orderStatus || "Pending";
+        const statusClass = `badge-${status.toLowerCase()}`;
+        const itemsCount = Array.isArray(o.items) ? o.items.length : 1;
+        const firstItemName = Array.isArray(o.items) && o.items[0] ? o.items[0].productName : "Footwear Product";
+
+        tr.innerHTML = `
+            <td>
+                <span style="font-weight: 750; color: var(--adm-text-muted); font-size: 13px;">#ORD-${String(o.orderId).padStart(3, '0')}</span>
+            </td>
+            <td>
+                <strong style="font-size: 13.5px; color: var(--adm-text-main); display: block;">${escapeHtml(o.customerName || 'Customer')}</strong>
+                <span style="font-size: 12px; color: var(--adm-text-muted);">${escapeHtml(o.city || 'India')} • ${escapeHtml(o.phone || '')}</span>
+            </td>
+            <td>
+                <span style="font-size: 13px; color: var(--adm-text-main); font-weight: 600; display: block;">${escapeHtml(firstItemName)}</span>
+                <span style="font-size: 11.5px; color: var(--adm-text-muted);">${itemsCount} item(s)</span>
+            </td>
+            <td>
+                <strong style="font-size: 14.5px; color: var(--adm-text-main);">₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}</strong>
+            </td>
+            <td>
+                <span style="font-size: 12px; font-weight: 700; color: var(--adm-text-main); display: block;">${escapeHtml(o.paymentMethod || 'COD')}</span>
+                <span style="font-size: 11px; color: ${(o.paymentStatus || '').includes('Paid') ? 'var(--adm-success)' : 'var(--adm-warning)'}; font-weight: 700;">● ${escapeHtml(o.paymentStatus || 'Pending')}</span>
+            </td>
+            <td>
+                <span style="font-size: 12.5px; color: var(--adm-text-muted);">${escapeHtml(o.orderDate || 'Recent')}</span>
+            </td>
+            <td>
+                <span class="status-pill-badge ${statusClass}">
+                    <span>●</span>
+                    <span>${status}</span>
+                </span>
+            </td>
+            <td style="text-align: right;">
+                <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
+                    <button type="button" class="btn-action-sm btn-action-edit" title="View Full Order" style="padding: 5px 10px; font-size: 12px;" onclick="openOrderDetailsModal(${o.orderId})">
+                        <span>👁️</span>
+                        <span>Details</span>
+                    </button>
+                    <select class="form-input-styled" style="height: 32px; padding: 0 8px; font-size: 12px; width: auto;" onchange="quickUpdateOrderStatus(${o.orderId}, this.value)">
+                        <option value="Pending" ${status === 'Pending' ? 'selected' : ''}>Pending</option>
+                        <option value="Confirmed" ${status === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                        <option value="Shipped" ${status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                        <option value="Delivered" ${status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                        <option value="Cancelled" ${status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                    </select>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("ordersPaginationInfo").textContent = `Showing ${startIdx + 1}–${endIdx} of ${total} orders`;
+    document.getElementById("ordPageIndicator").textContent = `${currentOrdPage} / ${totalPages}`;
+    document.getElementById("btnPrevOrdPage").disabled = currentOrdPage <= 1;
+    document.getElementById("btnNextOrdPage").disabled = currentOrdPage >= totalPages;
+}
+
+// 5. Pagination Buttons
+document.getElementById("btnPrevOrdPage").addEventListener("click", () => {
+    if (currentOrdPage > 1) {
+        currentOrdPage--;
+        renderOrdersTable();
+    }
+});
+
+document.getElementById("btnNextOrdPage").addEventListener("click", () => {
+    const totalPages = Math.ceil(filteredOrders.length / ordPerPage);
+    if (currentOrdPage < totalPages) {
+        currentOrdPage++;
+        renderOrdersTable();
+    }
+});
+
+// 6. Filter Tabs Click
+document.getElementById("orderFilterTabs").addEventListener("click", (e) => {
+    const tab = e.target.closest(".ord-tab");
+    if (!tab) return;
+    document.querySelectorAll(".ord-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentStatusFilter = tab.dataset.status;
+    applyOrderFilters();
+});
+
+document.getElementById("searchOrderInput").addEventListener("input", applyOrderFilters);
+
+// 7. Quick Update Status from Table
+async function quickUpdateOrderStatus(orderId, newStatus) {
+    try {
+        const body = new URLSearchParams({ orderId, status: newStatus });
+        const res = await fetch("/api/admin/orders/update-status", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: body.toString()
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            showOrdersAlert(result.message || `Order #${orderId} status updated to ${newStatus}`, "success");
+            await loadOrders();
+        } else {
+            alert(result.message || "Failed to update order status");
+        }
+    } catch (e) {
+        alert("Error connecting to order server.");
+    }
+}
+
+// 8. Open Order Details Modal
+function openOrderDetailsModal(orderId) {
+    const o = allOrders.find(item => item.orderId == orderId);
+    if (!o) return;
+    activeModalOrderId = orderId;
+
+    document.getElementById("orderDetailsModalTitle").textContent = `Order #ORD-${String(o.orderId).padStart(3, '0')}`;
+
+    let itemsHtml = "";
+    if (Array.isArray(o.items) && o.items.length > 0) {
+        o.items.forEach(it => {
+            const imgPath = it.image ? (it.image.startsWith('http') ? it.image : `images/${it.image}`) : 'images/running.jpg';
+            itemsHtml += `
+                <div style="display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--adm-border);">
+                    <img src="${escapeHtml(imgPath)}" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid var(--adm-border); background: #ffffff;" onerror="this.src='images/running.jpg'">
+                    <div style="flex: 1;">
+                        <strong style="font-size: 13.5px; color: var(--adm-text-main); display: block;">${escapeHtml(it.productName)}</strong>
+                        <span style="font-size: 12px; color: var(--adm-text-muted);">Size: ${escapeHtml(it.size || 'UK 8')} • Qty: ${it.quantity || 1}</span>
+                    </div>
+                    <span style="font-weight: 750; font-size: 13.5px; color: var(--adm-text-main);">₹${Number(it.price || 0).toLocaleString('en-IN')}</span>
+                </div>
+            `;
+        });
+    } else {
+        itemsHtml = `<p style="color: var(--adm-text-muted); font-size: 13px;">Footwear package item (Quantity: 1)</p>`;
+    }
+
+    document.getElementById("orderDetailsModalBody").innerHTML = `
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+            <div style="background: #f8fafc; border: 1px solid var(--adm-border); padding: 14px; border-radius: 8px;">
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Customer & Contact</span>
+                <strong style="display: block; font-size: 14px; color: var(--adm-text-main); margin-top: 4px;">${escapeHtml(o.customerName || 'Shopper')}</strong>
+                <div style="font-size: 12.5px; color: var(--adm-text-muted); margin-top: 2px;">Email: ${escapeHtml(o.email || 'N/A')}</div>
+                <div style="font-size: 12.5px; color: var(--adm-text-muted);">Phone: ${escapeHtml(o.phone || 'N/A')}</div>
+            </div>
+
+            <div style="background: #f8fafc; border: 1px solid var(--adm-border); padding: 14px; border-radius: 8px;">
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Delivery Address</span>
+                <div style="font-size: 13px; color: var(--adm-text-main); margin-top: 4px; line-height: 1.4;">
+                    ${escapeHtml(o.address || o.shippingAddress || 'Customer shipping destination')},<br>
+                    ${escapeHtml(o.city || 'India')} - ${escapeHtml(o.pincode || '')}
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <span style="font-size: 12px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase; display: block; margin-bottom: 8px;">Ordered Footwear Products</span>
+            <div style="background: #ffffff; border: 1px solid var(--adm-border); border-radius: 8px; padding: 8px 14px;">
+                ${itemsHtml}
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; align-items: center; background: #f8fafc; border: 1px solid var(--adm-border); border-radius: 8px; padding: 14px;">
+            <div>
+                <span style="font-size: 12px; color: var(--adm-text-muted);">Payment Method:</span>
+                <strong style="display: block; font-size: 14px; color: var(--adm-text-main);">${escapeHtml(o.paymentMethod || 'COD')}</strong>
+                <span style="font-size: 12px; color: ${(o.paymentStatus || '').includes('Paid') ? 'var(--adm-success)' : 'var(--adm-warning)'}; font-weight: 700;">Status: ${escapeHtml(o.paymentStatus || 'Pending')}</span>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 12px; color: var(--adm-text-muted);">Total Order Value:</span>
+                <div style="font-size: 20px; font-weight: 900; color: var(--adm-text-main);">₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}</div>
+            </div>
+        </div>
+
+        <div class="form-field-group" style="margin-bottom: 0;">
+            <label for="modalOrderStatusSelect">
+                <span>Update Fulfillment Status</span>
+                <span class="label-hint">Synchronizes with customer notifications</span>
+            </label>
+            <select id="modalOrderStatusSelect" class="form-input-styled">
+                <option value="Pending" ${o.orderStatus === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="Confirmed" ${o.orderStatus === 'Confirmed' ? 'selected' : ''}>Confirmed</option>
+                <option value="Shipped" ${o.orderStatus === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                <option value="Delivered" ${o.orderStatus === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                <option value="Cancelled" ${o.orderStatus === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+        </div>
+    `;
+
+    openModal("orderDetailsModal");
+}
+
+async function saveModalOrderStatus() {
+    if (!activeModalOrderId) return;
+    const newStatus = document.getElementById("modalOrderStatusSelect").value;
+    await quickUpdateOrderStatus(activeModalOrderId, newStatus);
+    closeModal("orderDetailsModal");
+}
+
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+}
+
+document.addEventListener("DOMContentLoaded", loadOrders);
+</script>
+
+</body>
+</html>

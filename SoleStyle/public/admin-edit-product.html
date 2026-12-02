@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Edit Footwear Listing</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-main-wrapper">
+
+    <!-- Top Header -->
+    <header class="admin-top-header">
+        <div class="header-left-group">
+            <button class="btn-mobile-hamburger" id="btnMobileHamburger" aria-label="Open Navigation">☰</button>
+            <h2 class="admin-header-title">Edit Product</h2>
+        </div>
+
+        <div class="header-right-group">
+            <a href="/admin-view-products.html" class="btn-action-sm btn-action-edit" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; font-size: 13px;">
+                <span>←</span>
+                <span>Back to Catalog</span>
+            </a>
+            <a href="/index.html" class="btn-view-storefront" target="_blank" title="View Store">
+                <span>🏪</span>
+                <span>View Store</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="admin-content-area">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a href="/admin-dashboard.html">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="/admin-view-products.html">Products</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-active">Edit Product</span>
+        </nav>
+
+        <div class="page-title-row">
+            <div>
+                <h1 id="editPageHeading">Modify Product Details</h1>
+                <p>Update footwear specifications, brand, category, inventory count, and photography.</p>
+            </div>
+            <div id="productIdBadge" style="font-size: 14px; font-weight: 700; color: #64748b; background: #f1f5f9; padding: 6px 14px; border-radius: 9999px;">
+                Loading...
+            </div>
+        </div>
+
+        <div class="form-panel-card" style="max-width: 860px; margin: 0 auto;">
+            <div id="statusAlertBox" style="display: none; padding: 14px 20px; border-radius: 12px; margin-bottom: 24px; font-size: 14px; font-weight: 600;"></div>
+
+            <div id="loadingIndicator" style="text-align: center; padding: 40px; color: var(--adm-text-muted);">
+                <div style="font-size: 32px; margin-bottom: 10px;">⏳</div>
+                <strong style="font-size: 16px;">Loading footwear specifications...</strong>
+            </div>
+
+            <form id="editProductForm" style="display: none;">
+                <div class="form-grid-two">
+                    <!-- Product Name -->
+                    <div class="form-group-full">
+                        <label class="form-label" for="productName">Product Name / Title *</label>
+                        <input type="text" id="productName" class="form-control" required>
+                    </div>
+
+                    <!-- Brand -->
+                    <div class="form-group">
+                        <label class="form-label" for="brandId">Brand *</label>
+                        <select id="brandId" class="form-control" required></select>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="form-group">
+                        <label class="form-label" for="categoryId">Category *</label>
+                        <select id="categoryId" class="form-control" required></select>
+                    </div>
+
+                    <!-- Price & Stock -->
+                    <div class="form-group">
+                        <label class="form-label" for="price">Price (₹) *</label>
+                        <input type="number" id="price" class="form-control" min="1" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="stock">Current Stock Quantity *</label>
+                        <input type="number" id="stock" class="form-control" min="0" required>
+                    </div>
+
+                    <!-- SubCategory, Sizes, Colors -->
+                    <div class="form-group">
+                        <label class="form-label" for="subCategory">Sub-Category</label>
+                        <input type="text" id="subCategory" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="sizes">Available Sizes</label>
+                        <input type="text" id="sizes" class="form-control">
+                    </div>
+
+                    <div class="form-group-full">
+                        <label class="form-label" for="colors">Color Variants</label>
+                        <input type="text" id="colors" class="form-control">
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group-full">
+                        <label class="form-label" for="description">Detailed Description & Specifications *</label>
+                        <textarea id="description" class="form-control" rows="4" required></textarea>
+                    </div>
+
+                    <!-- Image Management -->
+                    <div class="form-group-full">
+                        <label class="form-label">Product Photography</label>
+                        <div style="display: flex; gap: 20px; align-items: center; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px;">
+                            <div style="width: 100px; height: 100px; background: white; border: 1px solid #cbd5e1; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;">
+                                <img id="currentImageThumb" src="/images/running.jpg" alt="Shoe" style="width: 100%; height: 100%; object-fit: contain;" onerror="this.src='/images/running.jpg'">
+                            </div>
+                            <div style="flex: 1;">
+                                <strong style="font-size: 14px; color: var(--adm-text-main); display: block; margin-bottom: 4px;">Replace Current Photo</strong>
+                                <p style="font-size: 12px; color: var(--adm-text-muted); margin-bottom: 10px;">Select a new high-res image file to update storefront visual</p>
+                                <input type="file" id="imageFile" accept=".jpg,.jpeg,.png,.webp" class="form-control" style="padding: 8px;">
+                                <input type="hidden" id="imageFilename">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 14px; margin-top: 30px; justify-content: flex-end;">
+                    <a href="/admin-view-products.html" class="btn-action-sm btn-action-edit" style="padding: 12px 24px; font-size: 14px;">Cancel</a>
+                    <button type="submit" id="submitBtn" class="btn-action-sm btn-action-primary" style="padding: 12px 30px; font-size: 14px; cursor: pointer;">
+                        💾 Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </main>
+
+</div>
+
+<script src="js/admin.js"></script>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+const productId = urlParams.get("id");
+
+function showAlert(msg, type) {
+    const box = document.getElementById("statusAlertBox");
+    box.style.display = "block";
+    box.textContent = msg;
+    if (type === "success") {
+        box.style.background = "#ecfdf5";
+        box.style.color = "#065f46";
+        box.style.border = "1px solid #a7f3d0";
+    } else {
+        box.style.background = "#fef2f2";
+        box.style.color = "#991b1b";
+        box.style.border = "1px solid #fecaca";
+    }
+}
+
+async function loadProductData() {
+    if (!productId) {
+        document.getElementById("loadingIndicator").innerHTML = `
+            <div style="color: #ef4444; font-size: 16px;">Missing Product ID parameter.</div>
+        `;
+        return;
+    }
+
+    document.getElementById("productIdBadge").textContent = `Product SKU #${productId}`;
+
+    try {
+        const [prodRes, brandRes, catRes] = await Promise.all([
+            fetch("/api/products"),
+            fetch("/api/admin/brands"),
+            fetch("/api/admin/categories")
+        ]);
+
+        const products = await prodRes.json();
+        const brandData = await brandRes.json();
+        const catData = await catRes.json();
+
+        const brands = Array.isArray(brandData) ? brandData : (brandData.brands || []);
+        const categories = Array.isArray(catData) ? catData : (catData.categories || []);
+
+        const product = products.find(p => String(p.productId) === String(productId));
+        if (!product) {
+            document.getElementById("loadingIndicator").innerHTML = `
+                <div style="color: #ef4444; font-size: 16px;">Product #${productId} not found in catalog.</div>
+            `;
+            return;
+        }
+
+        // Fill Brands Dropdown
+        const brandSel = document.getElementById("brandId");
+        brandSel.innerHTML = "";
+        brands.forEach(b => {
+            const opt = document.createElement("option");
+            opt.value = b.brandId;
+            opt.textContent = b.brandName;
+            if (b.brandName === product.brandName || String(b.brandId) === String(product.brandId)) {
+                opt.selected = true;
+            }
+            brandSel.appendChild(opt);
+        });
+
+        // Fill Categories Dropdown
+        const catSel = document.getElementById("categoryId");
+        catSel.innerHTML = "";
+        categories.forEach(c => {
+            const opt = document.createElement("option");
+            opt.value = c.categoryId;
+            opt.textContent = c.categoryName;
+            if (c.categoryName === product.categoryName || String(c.categoryId) === String(product.categoryId)) {
+                opt.selected = true;
+            }
+            catSel.appendChild(opt);
+        });
+
+        // Populate fields
+        document.getElementById("productName").value = product.productName;
+        document.getElementById("description").value = product.description || "";
+        document.getElementById("price").value = product.price;
+        document.getElementById("stock").value = product.stock;
+        document.getElementById("subCategory").value = product.subCategory || "";
+        document.getElementById("sizes").value = Array.isArray(product.sizes) ? product.sizes.join(", ") : (product.sizes || "");
+        document.getElementById("colors").value = Array.isArray(product.colors) ? product.colors.join(", ") : (product.colors || "");
+        document.getElementById("imageFilename").value = product.image;
+        document.getElementById("currentImageThumb").src = `/images/${product.image || 'running.jpg'}`;
+
+        document.getElementById("editPageHeading").textContent = `Edit "${product.productName}"`;
+        document.getElementById("loadingIndicator").style.display = "none";
+        document.getElementById("editProductForm").style.display = "block";
+
+    } catch (err) {
+        console.error("Load error:", err);
+        document.getElementById("loadingIndicator").innerHTML = `
+            <div style="color: #ef4444; font-size: 16px;">Unable to load product data. Check backend connection.</div>
+        `;
+    }
+}
+
+// Preview newly picked image
+document.getElementById("imageFile").addEventListener("change", function() {
+    const file = this.files[0];
+    if (file) {
+        document.getElementById("currentImageThumb").src = URL.createObjectURL(file);
+    }
+});
+
+// Submit Form
+document.getElementById("editProductForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "💾 Updating Product...";
+
+    try {
+        const fileInput = document.getElementById("imageFile");
+        let imageToSave = document.getElementById("imageFilename").value;
+
+        // If new image chosen, upload first
+        if (fileInput.files.length > 0) {
+            const formData = new FormData();
+            formData.append("imageFile", fileInput.files[0]);
+
+            const upRes = await fetch("/api/admin/products/upload-image", {
+                method: "POST",
+                body: formData
+            });
+
+            const upData = await upRes.json();
+            if (!upRes.ok || !upData.success) {
+                throw new Error(upData.message || "Failed to upload new image");
+            }
+            imageToSave = upData.image;
+        }
+
+        // Send Update Request
+        const params = new URLSearchParams();
+        params.append("productId", productId);
+        params.append("productName", document.getElementById("productName").value.trim());
+        params.append("brandId", document.getElementById("brandId").value);
+        params.append("categoryId", document.getElementById("categoryId").value);
+        params.append("subCategory", document.getElementById("subCategory").value.trim());
+        params.append("sizes", document.getElementById("sizes").value.trim());
+        params.append("colors", document.getElementById("colors").value.trim());
+        params.append("description", document.getElementById("description").value.trim());
+        params.append("price", document.getElementById("price").value);
+        params.append("stock", document.getElementById("stock").value);
+        params.append("image", imageToSave);
+
+        const updateRes = await fetch("/api/admin/products/update", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: params.toString()
+        });
+
+        const updateData = await updateRes.json();
+        if (!updateData.success) {
+            throw new Error(updateData.message || "Failed to update product");
+        }
+
+        showAlert("🎉 Product updated successfully!", "success");
+        setTimeout(() => {
+            window.location.href = "/admin-view-products.html";
+        }, 1200);
+
+    } catch (err) {
+        showAlert(err.message || "Error updating product", "error");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 Save Changes";
+    }
+});
+
+document.addEventListener("DOMContentLoaded", loadProductData);
+</script>
+
+</body>
+</html>

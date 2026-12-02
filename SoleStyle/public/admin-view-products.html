@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Footwear Products Catalog</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-main-wrapper">
+
+    <!-- Top Header -->
+    <header class="admin-top-header">
+        <div class="header-left-group">
+            <button class="btn-mobile-hamburger" id="btnMobileHamburger" aria-label="Open Navigation">☰</button>
+            <h2 class="admin-header-title">Footwear Catalog</h2>
+        </div>
+
+        <div class="header-right-group">
+            <a href="/admin-products.html" class="btn-action-sm btn-action-primary" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; font-size: 13px;">
+                <span>➕</span>
+                <span>Add New Shoe</span>
+            </a>
+            <a href="/index.html" class="btn-view-storefront" target="_blank" title="View Storefront">
+                <span>🏪</span>
+                <span>View Store</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="admin-content-area">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a href="/admin-dashboard.html">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-active">Products</span>
+        </nav>
+
+        <!-- Page Heading Row -->
+        <div class="page-title-row" style="margin-bottom: 24px;">
+            <div>
+                <h1>Manage Footwear Inventory</h1>
+                <p>Browse, search, edit, view specifications, or remove footwear products in the SoleStyle catalog.</p>
+            </div>
+            <div id="productCountBadge" style="font-size: 13.5px; font-weight: 700; color: var(--adm-primary); background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.25); padding: 6px 16px; border-radius: 9999px;">
+                Loading products...
+            </div>
+        </div>
+
+        <!-- Metric Statistics Cards Row -->
+        <div class="stat-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 26px;">
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(249,115,22,0.1); color: var(--adm-primary);">👟</div>
+                    <span class="stat-trend trend-neutral">Catalog</span>
+                </div>
+                <div class="stat-card-value" id="statCatalogProducts">--</div>
+                <div class="stat-card-label">Active Shoe Listings</div>
+            </div>
+
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(59,130,246,0.1); color: var(--adm-info);">🏷️</div>
+                    <span class="stat-trend trend-neutral">Brands</span>
+                </div>
+                <div class="stat-card-value" id="statCatalogBrands">--</div>
+                <div class="stat-card-label">Partner Brands Represented</div>
+            </div>
+
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(2,132,199,0.1); color: #0284c7;">📁</div>
+                    <span class="stat-trend trend-neutral">Departments</span>
+                </div>
+                <div class="stat-card-value" id="statCatalogCategories">--</div>
+                <div class="stat-card-label">Footwear Categories</div>
+            </div>
+
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(16,185,129,0.1); color: var(--adm-success);">📦</div>
+                    <span class="stat-trend trend-up">Stock Health</span>
+                </div>
+                <div class="stat-card-value" id="statCatalogUnits">--</div>
+                <div class="stat-card-label">Total Stock Quantity</div>
+            </div>
+        </div>
+
+        <!-- Global Status Alert Box -->
+        <div id="productAlertBox" style="display: none; padding: 14px 20px; border-radius: var(--adm-radius-md); margin-bottom: 22px; font-size: 14px; font-weight: 600; box-shadow: var(--adm-shadow-subtle);"></div>
+
+        <!-- Filter & Search Toolbar Card -->
+        <div class="table-panel-card" style="margin-bottom: 22px; padding: 20px 24px;">
+            <div class="table-toolbar" style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;">
+                <!-- Search & Filters -->
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; min-width: 280px;">
+                    <div style="position: relative; flex: 1; min-width: 220px; max-width: 340px;">
+                        <input type="text" id="searchProductInput" class="form-input-styled" placeholder="Search shoe name, brand, SKU..." style="height: 40px; padding-left: 36px; font-size: 13.5px;">
+                        <span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--adm-text-muted); font-size: 14px; pointer-events: none;">🔍</span>
+                    </div>
+
+                    <select id="filterBrandSelect" class="form-input-styled" style="height: 40px; width: auto; min-width: 140px; font-size: 13px;">
+                        <option value="">All Brands</option>
+                    </select>
+
+                    <select id="filterCategorySelect" class="form-input-styled" style="height: 40px; width: auto; min-width: 150px; font-size: 13px;">
+                        <option value="">All Categories</option>
+                    </select>
+
+                    <select id="sortProductSelect" class="form-input-styled" style="height: 40px; width: auto; font-size: 13px;">
+                        <option value="name-asc">Name (A → Z)</option>
+                        <option value="price-asc">Price (Low → High)</option>
+                        <option value="price-desc">Price (High → Low)</option>
+                        <option value="stock-desc">Stock (High → Low)</option>
+                        <option value="id-desc">Newest Added</option>
+                    </select>
+                </div>
+
+                <button type="button" id="btnResetFilters" class="btn-action-sm btn-action-edit" style="height: 40px; padding: 0 16px;">
+                    Reset Filters
+                </button>
+            </div>
+        </div>
+
+        <!-- Products Table Card -->
+        <div class="table-panel-card">
+            <div class="table-responsive-box">
+                <table class="enterprise-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">Image</th>
+                            <th>Shoe Details</th>
+                            <th>SKU</th>
+                            <th>Brand</th>
+                            <th>Category</th>
+                            <th>Selling Price</th>
+                            <th>Stock Level</th>
+                            <th>Catalog Status</th>
+                            <th style="text-align: right; width: 170px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody">
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 40px; color: var(--adm-text-muted);">
+                                <div style="font-size: 24px; margin-bottom: 8px;">⏳</div>
+                                <strong>Loading catalog products...</strong>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table Footer with Pagination -->
+            <div style="padding: 16px 24px; border-top: 1px solid var(--adm-border); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; font-size: 13px; color: var(--adm-text-muted);">
+                <span id="productPaginationInfo">Showing 0 of 0 shoes</span>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" id="btnPrevProdPage" class="btn-action-sm btn-action-edit" style="padding: 6px 14px; font-size: 12px;" disabled>Previous</button>
+                    <span id="prodPageIndicator" style="font-weight: 700; color: var(--adm-text-main); padding: 0 4px;">1</span>
+                    <button type="button" id="btnNextProdPage" class="btn-action-sm btn-action-edit" style="padding: 6px 14px; font-size: 12px;">Next</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+</div>
+
+<!-- ================= MODAL: PRODUCT DETAILS ================= -->
+<div class="admin-modal-overlay" id="catalogDetailsModal">
+    <div class="admin-modal-dialog" style="max-width: 720px;">
+        <div class="admin-modal-header">
+            <div class="admin-modal-title">
+                <span>👟</span>
+                <span>Shoe Specifications & Details</span>
+            </div>
+            <button type="button" class="admin-modal-close-btn" onclick="closeModal('catalogDetailsModal')">&times;</button>
+        </div>
+        <div class="admin-modal-body" id="catalogDetailsBody">
+            <!-- Dynamic Product Content -->
+        </div>
+        <div class="admin-modal-footer">
+            <button type="button" class="btn-action-sm btn-action-edit" onclick="closeModal('catalogDetailsModal')">Close</button>
+            <a href="#" id="modalEditProductLink" class="btn-action-sm btn-action-primary" style="padding: 8px 18px; text-decoration: none;">✏️ Edit Product</a>
+        </div>
+    </div>
+</div>
+
+<script src="js/admin.js"></script>
+
+<script>
+// ========================================================
+// SOLESTYLE PRODUCT CATALOG CONTROLLER
+// Search, Filters, Metrics, Pagination, Modals & Safe Deletion
+// ========================================================
+
+let allProducts = [];
+let allBrands = [];
+let allCategories = [];
+let filteredProducts = [];
+let currentProdPage = 1;
+const prodPerPage = 8;
+
+function showProductAlert(msg, type = "success") {
+    const box = document.getElementById("productAlertBox");
+    box.style.display = "block";
+    box.textContent = msg;
+    if (type === "success") {
+        box.style.background = "#ecfdf5";
+        box.style.color = "#065f46";
+        box.style.border = "1.5px solid #a7f3d0";
+    } else {
+        box.style.background = "#fef2f2";
+        box.style.color = "#991b1b";
+        box.style.border = "1.5px solid #fecaca";
+    }
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).classList.remove("active");
+}
+
+function openModal(modalId) {
+    document.getElementById(modalId).classList.add("active");
+}
+
+// 1. Initialize Page and Load Data
+async function initProductPage() {
+    try {
+        const [prodRes, brandRes, catRes] = await Promise.all([
+            fetch("/api/products"),
+            fetch("/api/brands"),
+            fetch("/api/categories")
+        ]);
+
+        allProducts = await prodRes.json();
+        const brandData = await brandRes.json();
+        allBrands = Array.isArray(brandData) ? brandData : (brandData.brands || []);
+
+        const catData = await catRes.json();
+        allCategories = Array.isArray(catData) ? catData : (catData.categories || []);
+
+        populateFilterDropdowns();
+        updateProductMetrics();
+        applyFilters();
+
+    } catch (err) {
+        document.getElementById("productTableBody").innerHTML = `
+            <tr>
+                <td colspan="9" style="text-align: center; color: var(--adm-danger); padding: 35px 20px;">
+                    <div style="font-size: 26px; margin-bottom: 6px;">⚠️</div>
+                    <strong>Failed to load footwear products.</strong>
+                    <p style="font-size: 12px; margin-top: 4px;">Please ensure web server is running.</p>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// 2. Populate Dropdowns
+function populateFilterDropdowns() {
+    const brandSel = document.getElementById("filterBrandSelect");
+    const catSel = document.getElementById("filterCategorySelect");
+
+    const selBrand = brandSel.value;
+    const selCat = catSel.value;
+
+    brandSel.innerHTML = '<option value="">All Brands</option>';
+    allBrands.forEach(b => {
+        const name = b.brandName || b.name;
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        brandSel.appendChild(opt);
+    });
+    brandSel.value = selBrand;
+
+    catSel.innerHTML = '<option value="">All Categories</option>';
+    allCategories.forEach(c => {
+        const name = c.categoryName || c.name;
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        catSel.appendChild(opt);
+    });
+    catSel.value = selCat;
+}
+
+// 3. Compute Real Metrics
+function updateProductMetrics() {
+    const totalCount = allProducts.length;
+    const brandsCount = new Set(allProducts.map(p => p.brandName).filter(Boolean)).size;
+    const catsCount = new Set(allProducts.map(p => p.categoryName).filter(Boolean)).size;
+    const totalUnits = allProducts.reduce((sum, p) => sum + (Number(p.stock) || 0), 0);
+
+    document.getElementById("statCatalogProducts").textContent = totalCount;
+    document.getElementById("statCatalogBrands").textContent = brandsCount;
+    document.getElementById("statCatalogCategories").textContent = catsCount;
+    document.getElementById("statCatalogUnits").textContent = totalUnits.toLocaleString("en-IN");
+    document.getElementById("productCountBadge").textContent = `Showing ${filteredProducts.length} of ${totalCount} Shoes`;
+}
+
+// 4. Filter & Search Logic
+function applyFilters() {
+    const query = document.getElementById("searchProductInput").value.trim().toLowerCase();
+    const selBrand = document.getElementById("filterBrandSelect").value;
+    const selCat = document.getElementById("filterCategorySelect").value;
+    const sortVal = document.getElementById("sortProductSelect").value;
+
+    filteredProducts = allProducts.filter(p => {
+        const sku = p.sku || p.productSku || `SS-${p.productId}`;
+        const nameMatch = !query ||
+            (p.productName && p.productName.toLowerCase().includes(query)) ||
+            (p.brandName && p.brandName.toLowerCase().includes(query)) ||
+            sku.toLowerCase().includes(query);
+
+        const brandMatch = !selBrand || (p.brandName === selBrand);
+        const catMatch = !selCat || (p.categoryName === selCat);
+
+        return nameMatch && brandMatch && catMatch;
+    });
+
+    // Sorting
+    filteredProducts.sort((a, b) => {
+        if (sortVal === "name-asc") return (a.productName || "").localeCompare(b.productName || "");
+        if (sortVal === "price-asc") return Number(a.price) - Number(b.price);
+        if (sortVal === "price-desc") return Number(b.price) - Number(a.price);
+        if (sortVal === "stock-desc") return Number(b.stock || 0) - Number(a.stock || 0);
+        if (sortVal === "id-desc") return b.productId - a.productId;
+        return 0;
+    });
+
+    currentProdPage = 1;
+    renderProducts();
+}
+
+// 5. Render Products Table
+function renderProducts() {
+    const tbody = document.getElementById("productTableBody");
+    const total = filteredProducts.length;
+
+    document.getElementById("productCountBadge").textContent = `Showing ${total} of ${allProducts.length} Shoes`;
+
+    if (total === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" style="text-align: center; padding: 40px 20px; color: var(--adm-text-muted);">
+                    <div style="font-size: 30px; margin-bottom: 8px;">👟</div>
+                    <strong style="font-size: 15px; color: var(--adm-text-main);">No matching footwear products found</strong>
+                    <p style="font-size: 13px; margin-top: 4px;">Try adjusting your search terms or filter selections.</p>
+                </td>
+            </tr>
+        `;
+        document.getElementById("productPaginationInfo").textContent = `Showing 0 of ${allProducts.length} shoes`;
+        document.getElementById("btnPrevProdPage").disabled = true;
+        document.getElementById("btnNextProdPage").disabled = true;
+        return;
+    }
+
+    const totalPages = Math.ceil(total / prodPerPage);
+    if (currentProdPage > totalPages) currentProdPage = totalPages;
+
+    const startIdx = (currentProdPage - 1) * prodPerPage;
+    const endIdx = Math.min(startIdx + prodPerPage, total);
+    const pageItems = filteredProducts.slice(startIdx, endIdx);
+
+    tbody.innerHTML = "";
+    pageItems.forEach(prod => {
+        const tr = document.createElement("tr");
+        const stock = Number(prod.stock || 0);
+
+        let stockBadge = `<span class="status-pill-badge badge-delivered">● In Stock (${stock})</span>`;
+        if (stock <= 0) {
+            stockBadge = `<span class="status-pill-badge badge-cancelled">● Out of Stock</span>`;
+        } else if (stock <= 5) {
+            stockBadge = `<span class="status-pill-badge badge-pending">⚠️ Low Stock (${stock})</span>`;
+        }
+
+        const imgSrc = prod.image ? (prod.image.startsWith('http') ? prod.image : `/images/${prod.image}`) : "/images/running.jpg";
+        const sku = prod.sku || prod.productSku || `SS-${(prod.brandName || 'SOL').substring(0,3).toUpperCase()}-${String(prod.productId).padStart(3, '0')}`;
+
+        tr.innerHTML = `
+            <td>
+                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(prod.productName)}" class="table-img-thumb" style="width: 48px; height: 48px; object-fit: contain; border-radius: 8px; border: 1px solid var(--adm-border); background: #ffffff;" onerror="this.src='/images/running.jpg'">
+            </td>
+            <td>
+                <strong style="color: var(--adm-text-main); font-size: 13.5px; display: block;">${escapeHtml(prod.productName)}</strong>
+                <span style="font-size: 12px; color: var(--adm-text-muted); display: block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                    ${escapeHtml(prod.subCategory || prod.description || 'Footwear')}
+                </span>
+            </td>
+            <td>
+                <code style="font-size: 11.5px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-weight: 700; color: var(--adm-text-main);">${escapeHtml(sku)}</code>
+            </td>
+            <td>
+                <span style="font-weight: 600; color: #334155; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; font-size: 12px;">
+                    ${escapeHtml(prod.brandName || 'SoleStyle')}
+                </span>
+            </td>
+            <td>
+                <span style="font-weight: 600; color: #0284c7; background: #e0f2fe; padding: 3px 8px; border-radius: 6px; font-size: 12px;">
+                    ${escapeHtml(prod.categoryName || 'Footwear')}
+                </span>
+            </td>
+            <td>
+                <strong style="color: var(--adm-primary); font-size: 14.5px;">₹${Number(prod.price).toLocaleString('en-IN')}</strong>
+                ${prod.originalPrice && prod.originalPrice > prod.price ? `<div style="font-size: 11px; color: #94a3b8; text-decoration: line-through;">₹${Number(prod.originalPrice).toLocaleString('en-IN')}</div>` : ''}
+            </td>
+            <td>${stockBadge}</td>
+            <td>
+                <span class="status-pill-badge badge-delivered">
+                    <span>●</span>
+                    <span>Published</span>
+                </span>
+            </td>
+            <td style="text-align: right;">
+                <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
+                    <button type="button" class="btn-action-sm btn-action-edit" title="View Specifications" style="padding: 5px 8px; font-size: 12px;" onclick="viewProductSpecs(${prod.productId})">
+                        <span>👁️</span>
+                    </button>
+                    <a href="/admin-edit-product.html?id=${prod.productId}" class="btn-action-sm btn-action-edit" title="Edit Product" style="padding: 5px 10px; font-size: 12px; text-decoration: none;">
+                        <span>✏️</span>
+                    </a>
+                    <button type="button" class="btn-action-sm btn-action-delete" style="padding: 5px 8px; font-size: 12px;" onclick="handleDeleteProduct(${prod.productId}, '${escapeJs(prod.productName)}')" title="Delete Shoe">
+                        <span>🗑️</span>
+                    </button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("productPaginationInfo").textContent = `Showing ${startIdx + 1}–${endIdx} of ${total} shoes`;
+    document.getElementById("prodPageIndicator").textContent = `${currentProdPage} / ${totalPages}`;
+    document.getElementById("btnPrevProdPage").disabled = currentProdPage <= 1;
+    document.getElementById("btnNextProdPage").disabled = currentProdPage >= totalPages;
+}
+
+// 6. Pagination Controls
+document.getElementById("btnPrevProdPage").addEventListener("click", () => {
+    if (currentProdPage > 1) {
+        currentProdPage--;
+        renderProducts();
+    }
+});
+
+document.getElementById("btnNextProdPage").addEventListener("click", () => {
+    const totalPages = Math.ceil(filteredProducts.length / prodPerPage);
+    if (currentProdPage < totalPages) {
+        currentProdPage++;
+        renderProducts();
+    }
+});
+
+document.getElementById("searchProductInput").addEventListener("input", applyFilters);
+document.getElementById("filterBrandSelect").addEventListener("change", applyFilters);
+document.getElementById("filterCategorySelect").addEventListener("change", applyFilters);
+document.getElementById("sortProductSelect").addEventListener("change", applyFilters);
+
+document.getElementById("btnResetFilters").addEventListener("click", () => {
+    document.getElementById("searchProductInput").value = "";
+    document.getElementById("filterBrandSelect").value = "";
+    document.getElementById("filterCategorySelect").value = "";
+    document.getElementById("sortProductSelect").value = "name-asc";
+    applyFilters();
+});
+
+// 7. View Product Specifications Modal
+function viewProductSpecs(productId) {
+    const prod = allProducts.find(p => p.productId === productId);
+    if (!prod) return;
+
+    const imgSrc = prod.image ? (prod.image.startsWith('http') ? prod.image : `/images/${prod.image}`) : "/images/running.jpg";
+    const sku = prod.sku || prod.productSku || `SS-${(prod.brandName || 'SOL').substring(0,3).toUpperCase()}-${String(prod.productId).padStart(3, '0')}`;
+    const sizes = Array.isArray(prod.sizes) ? prod.sizes.join(", ") : (prod.sizes || 'UK 7, UK 8, UK 9, UK 10');
+    const colors = Array.isArray(prod.colors) ? prod.colors.join(", ") : (prod.colors || 'Standard');
+
+    document.getElementById("modalEditProductLink").href = `/admin-edit-product.html?id=${prod.productId}`;
+
+    document.getElementById("catalogDetailsBody").innerHTML = `
+        <div style="display: flex; gap: 20px; align-items: flex-start; margin-bottom: 20px;">
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(prod.productName)}" style="width: 120px; height: 120px; object-fit: contain; border-radius: 12px; background: #ffffff; border: 1px solid var(--adm-border); padding: 8px;">
+            <div style="flex: 1;">
+                <h3 style="font-size: 18px; font-weight: 800; color: var(--adm-text-main); margin-bottom: 4px;">${escapeHtml(prod.productName)}</h3>
+                <div style="font-size: 13px; color: var(--adm-text-muted); margin-bottom: 8px;">
+                    Brand: <strong>${escapeHtml(prod.brandName)}</strong> • Department: <strong>${escapeHtml(prod.categoryName)}</strong>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: baseline;">
+                    <span style="font-size: 20px; font-weight: 900; color: var(--adm-primary);">₹${Number(prod.price).toLocaleString('en-IN')}</span>
+                    ${prod.originalPrice && prod.originalPrice > prod.price ? `<span style="font-size: 14px; color: #94a3b8; text-decoration: line-through;">₹${Number(prod.originalPrice).toLocaleString('en-IN')}</span>` : ''}
+                </div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; background: #f8fafc; padding: 14px; border-radius: 10px; border: 1px solid var(--adm-border);">
+            <div>
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">SKU Identifier</span>
+                <div style="font-weight: 700; color: var(--adm-text-main); font-family: monospace;">${escapeHtml(sku)}</div>
+            </div>
+            <div>
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Stock Availability</span>
+                <div style="font-weight: 800; color: ${prod.stock <= 5 ? '#d97706' : '#16a34a'};">${prod.stock} Units in Warehouse</div>
+            </div>
+            <div>
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Available Sizes</span>
+                <div style="font-size: 13px; color: var(--adm-text-main); font-weight: 600;">${escapeHtml(sizes)}</div>
+            </div>
+            <div>
+                <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Available Colors</span>
+                <div style="font-size: 13px; color: var(--adm-text-main); font-weight: 600;">${escapeHtml(colors)}</div>
+            </div>
+        </div>
+
+        <div>
+            <span style="font-size: 11.5px; font-weight: 700; color: var(--adm-text-muted); text-transform: uppercase;">Product Overview</span>
+            <p style="font-size: 13px; color: var(--adm-text-main); margin-top: 4px; line-height: 1.5;">${escapeHtml(prod.description || 'No detailed specifications entered.')}</p>
+        </div>
+    `;
+
+    openModal("catalogDetailsModal");
+}
+
+// 8. Delete Product with Confirmation
+async function handleDeleteProduct(id, name) {
+    const confirmed = confirm(`Are you sure you want to permanently delete "${name}" from the store catalog?\n\nThis will remove the product listing from customer storefront searches.`);
+    if (!confirmed) return;
+
+    try {
+        const bodyParams = new URLSearchParams({ productId: id });
+        const res = await fetch("/api/admin/products/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: bodyParams.toString()
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            showProductAlert(result.message || `Product "${name}" deleted successfully.`, "success");
+            await initProductPage();
+        } else {
+            showProductAlert(result.message || "Failed to delete product.", "error");
+        }
+    } catch (e) {
+        showProductAlert("Error while communicating with server.", "error");
+    }
+}
+
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+}
+
+function escapeJs(str) {
+    return (str || "").replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+document.addEventListener("DOMContentLoaded", initProductPage);
+</script>
+
+</body>
+</html>

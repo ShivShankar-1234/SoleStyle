@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoleStyle | Shoe Brand Management</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-main-wrapper">
+
+    <!-- Top Header -->
+    <header class="admin-top-header">
+        <div class="header-left-group">
+            <button class="btn-mobile-hamburger" id="btnMobileHamburger" aria-label="Open Navigation">☰</button>
+            <h2 class="admin-header-title">Brand Directory</h2>
+        </div>
+
+        <div class="header-right-group">
+            <a href="/admin-products.html" class="btn-action-sm btn-action-primary" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; font-size: 13px;">
+                <span>➕</span>
+                <span>Add Product</span>
+            </a>
+            <a href="/admin-view-products.html" class="btn-action-sm btn-action-edit" style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; font-size: 13px;">
+                <span>👟</span>
+                <span>View Products</span>
+            </a>
+            <a href="/index.html" class="btn-view-storefront" target="_blank" title="View Storefront">
+                <span>🏪</span>
+                <span>View Store</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="admin-content-area">
+
+        <!-- Breadcrumb Navigation -->
+        <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+            <a href="/admin-dashboard.html">Dashboard</a>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-active">Brands</span>
+        </nav>
+
+        <!-- Page Heading Row -->
+        <div class="page-title-row" style="margin-bottom: 24px;">
+            <div>
+                <h1>Brand Management</h1>
+                <p>Manage all footwear brands and partner manufacturers available in the SoleStyle store.</p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button type="button" id="btnQuickAddBrand" class="btn-action-sm btn-action-primary" style="padding: 10px 18px; font-size: 13.5px; font-weight: 750;">
+                    <span>➕</span>
+                    <span>New Brand</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Metric Statistics Cards Row -->
+        <div class="stat-cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 28px;">
+            <!-- Stat 1: Total Brands -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(249,115,22,0.1); color: var(--adm-primary);">🏷️</div>
+                    <span class="stat-trend trend-neutral" id="brandSyncStatus">● Live Data</span>
+                </div>
+                <div class="stat-card-value" id="statTotalBrands">--</div>
+                <div class="stat-card-label">Total Registered Brands</div>
+            </div>
+
+            <!-- Stat 2: Active Brands -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(16,185,129,0.1); color: var(--adm-success);">✅</div>
+                    <span class="stat-trend trend-up">100% Active</span>
+                </div>
+                <div class="stat-card-value" id="statActiveBrands">--</div>
+                <div class="stat-card-label">Catalog Active Partners</div>
+            </div>
+
+            <!-- Stat 3: Total Shoes Linked -->
+            <div class="stat-card-3d">
+                <div class="stat-card-header">
+                    <div class="stat-icon-wrapper" style="background: rgba(59,130,246,0.1); color: var(--adm-info);">👟</div>
+                    <span class="stat-trend trend-neutral">In Catalog</span>
+                </div>
+                <div class="stat-card-value" id="statTotalBrandShoes">--</div>
+                <div class="stat-card-label">Total Footwear Models</div>
+            </div>
+        </div>
+
+        <!-- Global Status Alert Box -->
+        <div id="brandAlertBox" style="display: none; padding: 14px 20px; border-radius: var(--adm-radius-md); margin-bottom: 24px; font-size: 14px; font-weight: 600; box-shadow: var(--adm-shadow-subtle); transition: var(--transition);"></div>
+
+        <!-- Main Responsive Layout (Add Brand Form + Registered Brands Table) -->
+        <div class="brands-management-grid">
+
+            <!-- ================= LEFT: ADD BRAND FORM CARD ================= -->
+            <div class="product-form-card" id="addBrandCard" style="margin-bottom: 0;">
+                <div class="card-header-styled">
+                    <div class="card-title-group">
+                        <div class="card-title-icon">🏷️</div>
+                        <div class="card-title-text">
+                            <h3>Register Brand</h3>
+                            <p>Add a new footwear label to your store.</p>
+                        </div>
+                    </div>
+                    <span class="card-header-badge">Catalog Master</span>
+                </div>
+
+                <form id="brandForm" novalidate>
+                    <!-- Brand Name -->
+                    <div class="form-field-group">
+                        <label for="brandName">
+                            <span>Brand / Manufacturer Name <span class="req-star">*</span></span>
+                            <span class="label-hint">Required</span>
+                        </label>
+                        <input type="text" id="brandName" class="form-input-styled" placeholder="e.g. Asics, New Balance, Brooks" required autocomplete="off">
+                    </div>
+
+                    <!-- Brand Description -->
+                    <div class="form-field-group">
+                        <label for="brandDescription">
+                            <span>Brand Overview & Specialty</span>
+                            <span class="label-hint">Optional</span>
+                        </label>
+                        <textarea id="brandDescription" class="form-textarea-styled" rows="3" placeholder="e.g. Renowned athletic performance footwear manufacturer known for advanced cushioning and running tech..."></textarea>
+                    </div>
+
+                    <!-- Status Indicator Notice -->
+                    <div style="background: #f8fafc; border: 1.5px solid var(--adm-border); border-radius: var(--adm-radius-sm); padding: 12px 14px; margin-bottom: 22px; font-size: 12.5px; color: var(--adm-text-muted); display: flex; align-items: center; justify-content: space-between;">
+                        <span>Default Status:</span>
+                        <span class="status-pill-badge badge-delivered">● Active Partner</span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="btnAddBrand" class="btn-form-publish" style="width: 100%; justify-content: center; height: 46px; font-size: 14.5px;">
+                        <span>✨</span>
+                        <span id="btnAddBrandText">Register Brand to Catalog</span>
+                    </button>
+                </form>
+
+                <!-- Architecture & Safety Note -->
+                <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--adm-radius-sm); padding: 12px 14px; margin-top: 22px; font-size: 12px; color: #92400e; display: flex; align-items: flex-start; gap: 8px;">
+                    <span style="font-size: 14px;">🛡️</span>
+                    <span><strong>Database Integrity Notice:</strong> Brands associated with active footwear products are protected against accidental deletion to prevent catalog corruption.</span>
+                </div>
+            </div>
+
+            <!-- ================= RIGHT: REGISTERED BRANDS TABLE DIRECTORY ================= -->
+            <div class="table-panel-card" style="margin-bottom: 0;">
+                <div class="table-toolbar" style="flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;">
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 800; color: var(--adm-text-main); line-height: 1.2;">Registered Brands Directory</h3>
+                        <p style="font-size: 12.5px; color: var(--adm-text-muted); margin-top: 2px;" id="tableSubtitle">Loading brands from database...</p>
+                    </div>
+
+                    <!-- Search & Sort Controls -->
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                        <!-- Search Box -->
+                        <div style="position: relative; min-width: 200px;">
+                            <input type="text" id="searchBrandInput" class="form-input-styled" placeholder="Search brand or ID..." style="height: 38px; padding-left: 34px; font-size: 13px;">
+                            <span style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--adm-text-muted); font-size: 13px; pointer-events: none;">🔍</span>
+                        </div>
+
+                        <!-- Sort Dropdown -->
+                        <select id="sortBrandSelect" class="form-input-styled" style="height: 38px; width: auto; font-size: 13px; padding: 0 12px;">
+                            <option value="name-asc">Name (A → Z)</option>
+                            <option value="name-desc">Name (Z → A)</option>
+                            <option value="id-asc">ID (Oldest first)</option>
+                            <option value="id-desc">ID (Newest first)</option>
+                            <option value="shoes-desc">Most Shoes Linked</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Responsive Table Wrapper -->
+                <div class="table-responsive-box">
+                    <table class="enterprise-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">Brand ID</th>
+                                <th>Brand / Manufacturer</th>
+                                <th>Footwear Linked</th>
+                                <th>Catalog Status</th>
+                                <th style="text-align: right; width: 160px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="brandList">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 40px 20px; color: var(--adm-text-muted);">
+                                    <div style="font-size: 24px; margin-bottom: 8px;">⏳</div>
+                                    <strong>Loading brands from database...</strong>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Table Footer Info -->
+                <div style="padding: 14px 22px; border-top: 1px solid var(--adm-border); display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--adm-text-muted);">
+                    <span id="brandTableCountText">Showing 0 brands</span>
+                    <span>All changes sync automatically with Product Management</span>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="js/admin.js"></script>
+
+<script>
+// ========================================================
+// SOLESTYLE BRAND MANAGEMENT CONTROLLER
+// Real-time Search, Sort, Validation, Safe Delete & Stats
+// ========================================================
+
+let allBrands = [];
+let filteredBrands = [];
+
+// 1. Show Global Alert
+function showBrandAlert(msg, type = "success") {
+    const box = document.getElementById("brandAlertBox");
+    box.style.display = "block";
+    box.textContent = msg;
+    if (type === "success") {
+        box.style.background = "#ecfdf5";
+        box.style.color = "#065f46";
+        box.style.border = "1.5px solid #a7f3d0";
+    } else {
+        box.style.background = "#fef2f2";
+        box.style.color = "#991b1b";
+        box.style.border = "1.5px solid #fecaca";
+    }
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// 2. Load Brands from MySQL / API
+async function loadBrands() {
+    try {
+        const res = await fetch("/api/admin/brands");
+        if (res.status === 401) {
+            window.location.href = "/admin-login.html";
+            return;
+        }
+
+        const data = await res.json();
+        const brandList = Array.isArray(data) ? data : (data.brands || []);
+
+        allBrands = brandList.map(b => ({
+            brandId: parseInt(b.brandId),
+            brandName: b.brandName || "Unknown",
+            description: b.description || "",
+            productCount: typeof b.productCount === "number" ? b.productCount : 0,
+            status: b.status || "active"
+        }));
+
+        updateBrandStats();
+        applyFilterAndSort();
+
+    } catch (e) {
+        document.getElementById("brandList").innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--adm-danger); padding: 35px 20px;">
+                    <div style="font-size: 26px; margin-bottom: 6px;">⚠️</div>
+                    <strong>Failed to load brands from server.</strong>
+                    <p style="font-size: 12px; margin-top: 4px;">Please check backend connection and refresh.</p>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+// 3. Update Metric Statistics Cards
+function updateBrandStats() {
+    const totalCount = allBrands.length;
+    const activeCount = allBrands.filter(b => b.status === "active").length;
+    const totalShoes = allBrands.reduce((sum, b) => sum + (b.productCount || 0), 0);
+
+    document.getElementById("statTotalBrands").textContent = totalCount;
+    document.getElementById("statActiveBrands").textContent = activeCount;
+    document.getElementById("statTotalBrandShoes").textContent = totalShoes;
+    document.getElementById("brandTableCountText").textContent = `Showing ${filteredBrands.length} of ${totalCount} brands`;
+    document.getElementById("tableSubtitle").textContent = `${totalCount} footwear brands active in database catalog.`;
+}
+
+// 4. Render Brands Table
+function renderBrandsTable() {
+    const list = document.getElementById("brandList");
+
+    if (filteredBrands.length === 0) {
+        list.innerHTML = `
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 40px 20px; color: var(--adm-text-muted);">
+                    <div style="font-size: 30px; margin-bottom: 8px;">🏷️</div>
+                    <strong style="font-size: 15px; color: var(--adm-text-main);">No matching brands found</strong>
+                    <p style="font-size: 13px; margin-top: 4px;">Try searching with a different brand name or register a new one.</p>
+                </td>
+            </tr>
+        `;
+        document.getElementById("brandTableCountText").textContent = `Showing 0 of ${allBrands.length} brands`;
+        return;
+    }
+
+    list.innerHTML = "";
+    filteredBrands.forEach(b => {
+        const tr = document.createElement("tr");
+
+        // Brand Monogram
+        const monogram = b.brandName.charAt(0).toUpperCase();
+        const hasProducts = b.productCount > 0;
+
+        tr.innerHTML = `
+            <td>
+                <span style="font-weight: 750; color: var(--adm-text-muted); font-size: 13px;">#${String(b.brandId).padStart(2, '0')}</span>
+            </td>
+            <td>
+                <div class="brand-row-title">
+                    <div class="brand-avatar-badge">${monogram}</div>
+                    <div>
+                        <div class="brand-name-text">${escapeHtml(b.brandName)}</div>
+                        ${b.description ? `<div class="brand-desc-muted">${escapeHtml(b.description)}</div>` : ''}
+                    </div>
+                </div>
+            </td>
+            <td>
+                <span class="brand-product-pill ${hasProducts ? '' : 'zero-count'}">
+                    <span>👟</span>
+                    <span>${b.productCount} ${b.productCount === 1 ? 'Shoe' : 'Shoes'}</span>
+                </span>
+            </td>
+            <td>
+                <span class="status-pill-badge badge-delivered">
+                    <span>●</span>
+                    <span>Active Partner</span>
+                </span>
+            </td>
+            <td style="text-align: right;">
+                <div style="display: flex; gap: 8px; justify-content: flex-end; align-items: center;">
+                    <a href="/admin-view-products.html" class="btn-action-sm btn-action-edit" title="View shoes under this brand" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">
+                        <span>👟</span>
+                        <span>Shoes</span>
+                    </a>
+                    <button type="button" class="btn-action-sm btn-action-delete" title="Delete brand" style="padding: 6px 12px; font-size: 12px;" onclick="handleDeleteBrand(${b.brandId}, '${escapeJsString(b.brandName)}', ${b.productCount})">
+                        <span>🗑️</span>
+                        <span>Delete</span>
+                    </button>
+                </div>
+            </td>
+        `;
+        list.appendChild(tr);
+    });
+
+    document.getElementById("brandTableCountText").textContent = `Showing ${filteredBrands.length} of ${allBrands.length} brands`;
+}
+
+// 5. Search & Sort Logic
+function applyFilterAndSort() {
+    const query = document.getElementById("searchBrandInput").value.trim().toLowerCase();
+    const sortVal = document.getElementById("sortBrandSelect").value;
+
+    filteredBrands = allBrands.filter(b => {
+        const matchesName = b.brandName.toLowerCase().includes(query);
+        const matchesId = String(b.brandId).includes(query);
+        const matchesDesc = (b.description || "").toLowerCase().includes(query);
+        return matchesName || matchesId || matchesDesc;
+    });
+
+    // Sort
+    filteredBrands.sort((a, b) => {
+        if (sortVal === "name-asc") return a.brandName.localeCompare(b.brandName);
+        if (sortVal === "name-desc") return b.brandName.localeCompare(a.brandName);
+        if (sortVal === "id-asc") return a.brandId - b.brandId;
+        if (sortVal === "id-desc") return b.brandId - a.brandId;
+        if (sortVal === "shoes-desc") return (b.productCount || 0) - (a.productCount || 0);
+        return 0;
+    });
+
+    renderBrandsTable();
+}
+
+document.getElementById("searchBrandInput").addEventListener("input", applyFilterAndSort);
+document.getElementById("sortBrandSelect").addEventListener("change", applyFilterAndSort);
+
+// Quick scroll to Add Brand Form
+document.getElementById("btnQuickAddBrand").addEventListener("click", () => {
+    document.getElementById("brandName").focus();
+    document.getElementById("addBrandCard").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+// 6. Submit Add Brand Form with Client & Server Validation
+document.getElementById("brandForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const nameInput = document.getElementById("brandName");
+    const descInput = document.getElementById("brandDescription");
+    const brandName = nameInput.value.trim();
+    const brandDesc = descInput.value.trim();
+
+    // Validation: Empty Name
+    if (!brandName) {
+        showBrandAlert("Please enter a brand / manufacturer name.", "error");
+        nameInput.focus();
+        return;
+    }
+
+    // Validation: Duplicate Name Check
+    const exists = allBrands.some(b => b.brandName.toLowerCase() === brandName.toLowerCase());
+    if (exists) {
+        showBrandAlert(`Brand "${brandName}" is already registered in the catalog.`, "error");
+        nameInput.focus();
+        return;
+    }
+
+    const btn = document.getElementById("btnAddBrand");
+    const btnText = document.getElementById("btnAddBrandText");
+
+    btn.disabled = true;
+    btnText.textContent = "Registering Brand...";
+
+    try {
+        const params = new URLSearchParams();
+        params.append("brandName", brandName);
+        if (brandDesc) params.append("description", brandDesc);
+
+        const res = await fetch("/api/admin/brands/add", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: params.toString()
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            showBrandAlert(result.message || `Brand "${brandName}" successfully registered!`, "success");
+            nameInput.value = "";
+            descInput.value = "";
+            await loadBrands();
+        } else {
+            showBrandAlert(result.message || "Failed to register brand.", "error");
+        }
+
+    } catch (err) {
+        showBrandAlert("Network communication error with server.", "error");
+    } finally {
+        btn.disabled = false;
+        btnText.textContent = "Register Brand to Catalog";
+    }
+});
+
+// 7. Safe Delete Brand with Integrity Verification
+async function handleDeleteBrand(id, name, productCount) {
+    // Database Safety Guard: Check if products are linked
+    if (productCount > 0) {
+        showBrandAlert(`Cannot delete brand "${name}": It is linked to ${productCount} active footwear model(s) in your catalog. Please reassign or delete those shoes first.`, "error");
+        return;
+    }
+
+    // Confirmation dialog
+    const confirmed = confirm(`Are you sure you want to delete brand "${name}" from the catalog?\n\nThis brand has 0 linked products and can be safely removed.`);
+    if (!confirmed) return;
+
+    try {
+        const params = new URLSearchParams();
+        params.append("brandId", id);
+
+        const res = await fetch("/api/admin/brands/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: params.toString()
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            showBrandAlert(result.message || `Brand "${name}" removed from catalog.`, "success");
+            await loadBrands();
+        } else {
+            showBrandAlert(result.message || "Failed to delete brand.", "error");
+        }
+
+    } catch (e) {
+        showBrandAlert("Server error while deleting brand.", "error");
+    }
+}
+
+// Helpers
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+}
+
+function escapeJsString(str) {
+    return (str || "").replace(/'/g, "\\'").replace(/"/g, '&quot;');
+}
+
+// Initial Load
+document.addEventListener("DOMContentLoaded", loadBrands);
+</script>
+
+</body>
+</html>
