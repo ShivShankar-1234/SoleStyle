@@ -95,6 +95,15 @@ function saveWishlist() {
     }
 }
 
+function getProductImageUrl(img) {
+    if (window.SoleStyleCart && window.SoleStyleCart.resolveImageUrl) {
+        return window.SoleStyleCart.resolveImageUrl(img);
+    }
+    if (!img) return "/images/running.jpg";
+    if (img.startsWith("http://") || img.startsWith("https://") || img.startsWith("/") || img.startsWith("data:")) return img;
+    return "/images/" + img;
+}
+
 // Toast Notification System
 function showToast(title, message, imageSrc, type = "success") {
     const toast = document.createElement("div");
@@ -102,7 +111,7 @@ function showToast(title, message, imageSrc, type = "success") {
 
     const img = document.createElement("img");
     img.className = "toast-img";
-    img.src = imageSrc ? (imageSrc.startsWith("/") ? imageSrc : "/images/" + imageSrc) : "/images/running.jpg";
+    img.src = getProductImageUrl(imageSrc);
     img.alt = title;
     img.onerror = function() { this.src = "/images/running.jpg"; };
 
@@ -286,7 +295,7 @@ function createProductCard(product) {
     imageCanvas.className = "product-image-canvas";
 
     const shoeImg = document.createElement("img");
-    shoeImg.src = "/images/" + (product.image || "running.jpg");
+    shoeImg.src = getProductImageUrl(product.image);
     shoeImg.alt = product.productName || "Shoe";
     shoeImg.loading = "lazy";
     shoeImg.onerror = function() {
@@ -639,7 +648,7 @@ function openQuickViewModal(product) {
     const sizes = Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes : ["UK 6", "UK 7", "UK 8", "UK 9", "UK 10"];
     let modalSelectedSize = sizes[1] || sizes[0] || "UK 8";
 
-    document.getElementById("modalImg").src = "/images/" + (product.image || "running.jpg");
+    document.getElementById("modalImg").src = getProductImageUrl(product.image);
     document.getElementById("modalBrand").textContent = product.brandName || "SoleStyle";
     document.getElementById("modalTitle").textContent = product.productName;
     document.getElementById("modalRating").innerHTML = `

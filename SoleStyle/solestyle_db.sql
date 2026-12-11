@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS products (
     rating DECIMAL(3,1) DEFAULT 4.7,
     review_count INT DEFAULT 10,
     badge VARCHAR(60) DEFAULT NULL,
-    image VARCHAR(255),
+    image VARCHAR(512),
     stock INT NOT NULL DEFAULT 0,
     status VARCHAR(20) DEFAULT 'active',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -103,9 +103,25 @@ CREATE TABLE IF NOT EXISTS order_items (
 CREATE TABLE IF NOT EXISTS sessions (
     session_id VARCHAR(128) PRIMARY KEY,
     session_type VARCHAR(20) NOT NULL,
-    payload JSON NOT NULL,
+    payload TEXT NOT NULL,
     expires_at BIGINT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Persistent Uploaded Product Images Table (Cloud DB Fallback)
+CREATE TABLE IF NOT EXISTS product_images (
+    image_id INT AUTO_INCREMENT PRIMARY KEY,
+    filename VARCHAR(255) UNIQUE NOT NULL,
+    mime_type VARCHAR(100) NOT NULL,
+    image_data MEDIUMBLOB NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Global Rate Limiting Table
+CREATE TABLE IF NOT EXISTS login_attempts (
+    ip VARCHAR(128) PRIMARY KEY,
+    attempt_count INT NOT NULL DEFAULT 0,
+    last_attempt_at BIGINT NOT NULL
 );
 
 -- Sample Initial Catalog Data

@@ -379,7 +379,7 @@ function renderProducts() {
             stockBadge = `<span class="status-pill-badge badge-pending">⚠️ Low Stock (${stock})</span>`;
         }
 
-        const imgSrc = prod.image ? (prod.image.startsWith('http') ? prod.image : `/images/${prod.image}`) : "/images/running.jpg";
+        const imgSrc = prod.image ? ((prod.image.startsWith('http') || prod.image.startsWith('/')) ? prod.image : `/images/${prod.image}`) : "/images/running.jpg";
         const sku = prod.sku || prod.productSku || `SS-${(prod.brandName || 'SOL').substring(0,3).toUpperCase()}-${String(prod.productId).padStart(3, '0')}`;
 
         tr.innerHTML = `
@@ -473,7 +473,7 @@ function viewProductSpecs(productId) {
     const prod = allProducts.find(p => p.productId === productId);
     if (!prod) return;
 
-    const imgSrc = prod.image ? (prod.image.startsWith('http') ? prod.image : `/images/${prod.image}`) : "/images/running.jpg";
+    const imgSrc = prod.image ? ((prod.image.startsWith('http') || prod.image.startsWith('/')) ? prod.image : `/images/${prod.image}`) : "/images/running.jpg";
     const sku = prod.sku || prod.productSku || `SS-${(prod.brandName || 'SOL').substring(0,3).toUpperCase()}-${String(prod.productId).padStart(3, '0')}`;
     const sizes = Array.isArray(prod.sizes) ? prod.sizes.join(", ") : (prod.sizes || 'UK 7, UK 8, UK 9, UK 10');
     const colors = Array.isArray(prod.colors) ? prod.colors.join(", ") : (prod.colors || 'Standard');

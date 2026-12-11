@@ -230,7 +230,7 @@ async function loadProductData() {
         document.getElementById("sizes").value = Array.isArray(product.sizes) ? product.sizes.join(", ") : (product.sizes || "");
         document.getElementById("colors").value = Array.isArray(product.colors) ? product.colors.join(", ") : (product.colors || "");
         document.getElementById("imageFilename").value = product.image;
-        document.getElementById("currentImageThumb").src = `/images/${product.image || 'running.jpg'}`;
+        document.getElementById("currentImageThumb").src = (product.image && (product.image.startsWith('http') || product.image.startsWith('/'))) ? product.image : `/images/${product.image || 'running.jpg'}`;
 
         document.getElementById("editPageHeading").textContent = `Edit "${product.productName}"`;
         document.getElementById("loadingIndicator").style.display = "none";

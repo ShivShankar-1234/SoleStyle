@@ -307,9 +307,10 @@ async function loadDashboardData() {
                 item.style.border = "1px solid #f1f5f9";
                 item.style.borderRadius = "10px";
 
+                const prodImgSrc = (prod.image && (prod.image.startsWith('http') || prod.image.startsWith('/'))) ? prod.image : `/images/${prod.image || 'running.jpg'}`;
                 item.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <img src="/images/${prod.image || 'running.jpg'}" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; background: #f8fafc;" onerror="this.src='/images/running.jpg'">
+                        <img src="${prodImgSrc}" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; background: #f8fafc;" onerror="this.src='/images/running.jpg'">
                         <div>
                             <strong style="font-size: 14px; color: #0f172a; display: block;">${prod.productName}</strong>
                             <span style="font-size: 12px; color: #64748b;">${prod.brandName || 'Brand'} • ${prod.categoryName || 'Shoes'}</span>

@@ -292,6 +292,8 @@ body.admin-body {
    ======================================================== */
 .admin-main-wrapper {
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
     margin-left: var(--sidebar-width);
     display: flex;
     flex-direction: column;
@@ -403,6 +405,9 @@ body.admin-body {
 .admin-content-area {
     padding: 30px;
     flex: 1;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .page-title-row {
@@ -534,6 +539,9 @@ body.admin-body {
     border-radius: var(--adm-radius-lg);
     padding: 24px;
     box-shadow: var(--adm-shadow-card);
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .panel-header-row {

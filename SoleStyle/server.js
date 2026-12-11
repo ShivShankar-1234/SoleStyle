@@ -1,7 +1,6 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const url = require('url');
 const crypto = require('crypto');
 
 let db = null;
@@ -14,6 +13,7 @@ try {
 
 const PORT = Number(process.env.PORT) || 8080;
 const IS_PROD = process.env.NODE_ENV === 'production';
+const IS_VERCEL = Boolean(process.env.VERCEL);
 let PUBLIC_DIR = path.join(__dirname, 'public');
 if (!fs.existsSync(PUBLIC_DIR)) {
     PUBLIC_DIR = path.join(__dirname, 'SoleStyle', 'public');
@@ -824,45 +824,116 @@ function parseCookies(req) {
     return list;
 }
 
-const server = http.createServer(async (req, res) => {
-    const parsedUrl = url.parse(req.url, true);
+let initPromise = null;
+async function ensureInitialized() {
+    if (!db) return false;
+    if (db.isConnected()) return true;
+    if (!initPromise) {
+        initPromise = db.initDatabase({ brands, categories, products }, hashPassword)
+            .catch((err) => {
+                console.error('[DB] Initialization error:', err.message);
+                return null;
+            })
+            .finally(() => {
+                initPromise = null;
+            });
+    }
+    await initPromise;
+    return db.isConnected();
+}
+
+async function uploadImageToPersistentStorage(ext, fileBuffer) {
+    const mimeMap = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+    const mimeType = mimeMap[ext] || 'image/jpeg';
+    const filename = `${crypto.randomUUID()}${ext}`;
+
+    // 1. Vercel Blob Storage (Official Cloud Object Storage)
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+        const blobRes = await fetch(`https://blob.vercel-storage.com/solestyle/${filename}`, {
+            method: 'PUT',
+            headers: {
+                'Authorization': `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`,
+                'x-api-version': '7',
+                'x-content-type': mimeType,
+                'x-add-random-suffix': '0'
+            },
+            body: fileBuffer
+        });
+        const blobData = await blobRes.json();
+        if (!blobRes.ok || !blobData.url) {
+            throw new Error(blobData.error?.message || 'Vercel Blob upload failed');
+        }
+        return { url: blobData.url, storage: 'vercel-blob' };
+    }
+
+    // 2. Cloudinary Storage (Optional Cloud Media CDN)
+    if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
+        const timestamp = Math.floor(Date.now() / 1000);
+        const folder = 'solestyle';
+        const sigPayload = `folder=${folder}&timestamp=${timestamp}${process.env.CLOUDINARY_API_SECRET}`;
+        const signature = crypto.createHash('sha1').update(sigPayload).digest('hex');
+
+        const form = new FormData();
+        form.append('file', new Blob([fileBuffer], { type: mimeType }), filename);
+        form.append('api_key', process.env.CLOUDINARY_API_KEY);
+        form.append('timestamp', String(timestamp));
+        form.append('folder', folder);
+        form.append('signature', signature);
+
+        const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/image/upload`, {
+            method: 'POST',
+            body: form
+        });
+        const cloudData = await cloudRes.json();
+        if (!cloudRes.ok || !cloudData.secure_url) {
+            throw new Error(cloudData.error?.message || 'Cloudinary upload failed');
+        }
+        return { url: cloudData.secure_url, storage: 'cloudinary' };
+    }
+
+    // 3. TiDB / MySQL Persistent Image Store (Zero Vercel FS reliance)
+    if (db && db.isConnected()) {
+        await db.saveImage(filename, mimeType, fileBuffer);
+        return { url: `/api/images/${filename}`, storage: 'mysql' };
+    }
+
+    // 4. Local Dev Filesystem Fallback (Never used on Vercel)
+    if (IS_VERCEL) {
+        throw new Error('Persistent image storage requires BLOB_READ_WRITE_TOKEN, Cloudinary, or MySQL DATABASE_URL on Vercel.');
+    }
+    const imagesDir = path.join(PUBLIC_DIR, 'images');
+    if (!fs.existsSync(imagesDir)) fs.mkdirSync(imagesDir, { recursive: true });
+    fs.writeFileSync(path.join(imagesDir, filename), fileBuffer);
+    return { url: filename, storage: 'local-fs' };
+}
+
+async function handleRequest(req, res) {
+    await ensureInitialized();
+
+    const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
     const pathname = parsedUrl.pathname;
+    const query = Object.fromEntries(parsedUrl.searchParams.entries());
     const cookies = parseCookies(req);
 
     const getCookie = (name) => cookies[name];
 
-    // Helper: Authenticated Customer extraction (in-memory + MySQL session store)
     async function getAuthenticatedCustomer() {
         const token = getCookie('SOLESTYLE_CUSTOMER_SESSION');
         if (!token) return null;
-        if (customerSessions.has(token)) {
-            return customerSessions.get(token);
-        }
         if (db && db.isConnected()) {
-            const dbSess = await db.getSession(token, 'customer');
-            if (dbSess) {
-                customerSessions.set(token, dbSess);
-                return dbSess;
-            }
+            return await db.getSession(token, 'customer');
         }
-        return null;
+        return customerSessions.has(token) ? customerSessions.get(token) : null;
     }
 
-    // Helper: Authenticated Admin extraction (in-memory + MySQL session store)
     async function getAuthenticatedAdmin() {
         const token = getCookie('SOLESTYLE_SESSION');
         if (!token) return null;
-        if (adminSessions.has(token)) {
-            return adminSessions.get(token);
-        }
         if (db && db.isConnected()) {
             const dbSess = await db.getSession(token, 'admin');
-            if (dbSess && dbSess.username) {
-                adminSessions.set(token, dbSess.username);
-                return dbSess.username;
-            }
+            return (dbSess && dbSess.username) ? dbSess.username : null;
         }
-        return null;
+        return adminSessions.has(token) ? adminSessions.get(token) : null;
     }
 
     // CORS pre-flight
@@ -871,7 +942,7 @@ const server = http.createServer(async (req, res) => {
         return res.end();
     }
 
-    // Health Check Endpoint (for Render/Railway/Uptime monitoring)
+    // Health Check Endpoint
     if ((pathname === '/api/health' || pathname === '/healthz') && req.method === 'GET') {
         const dbHealthy = db && db.getStatus().configured ? await db.ping() : false;
         const statusInfo = db ? db.getStatus() : { configured: false, connected: false, dialect: 'in-memory' };
@@ -879,61 +950,92 @@ const server = http.createServer(async (req, res) => {
             status: 'ok',
             service: 'SoleStyle E-Commerce',
             environment: IS_PROD ? 'production' : 'development',
+            runtime: IS_VERCEL ? 'vercel-serverless' : 'node-server',
             database: dbHealthy ? 'connected' : (statusInfo.configured ? 'disconnected' : 'in-memory'),
-            uptimeSeconds: Math.round(process.uptime()),
             timestamp: new Date().toISOString()
         }, {}, req);
     }
 
+    // Serve Persisted Uploaded Images from MySQL (when Blob/Cloudinary not configured)
+    if (pathname.startsWith('/api/images/') && req.method === 'GET') {
+        const filename = path.basename(pathname);
+        if (db && db.isConnected()) {
+            const img = await db.getImage(filename);
+            if (img && img.data) {
+                res.writeHead(200, {
+                    'Content-Type': img.mimeType || 'image/jpeg',
+                    'Cache-Control': 'public, max-age=31536000, immutable',
+                    ...getSecurityHeaders(req)
+                });
+                return res.end(img.data);
+            }
+        }
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=UTF-8', ...getSecurityHeaders(req) });
+        return res.end('Image not found');
+    }
+
     // API: Products
     if (pathname === '/api/products' && req.method === 'GET') {
+        if (db && db.isConnected()) {
+            const result = await db.getProducts({
+                category: query.category,
+                brand: query.brand,
+                search: query.search
+            });
+            return sendJson(res, 200, result, {}, req);
+        }
         let result = products;
-        if (parsedUrl.query.category) {
-            result = result.filter(p => p.categoryName.toLowerCase() === parsedUrl.query.category.toLowerCase());
+        if (query.category) {
+            result = result.filter(p => p.categoryName.toLowerCase() === query.category.toLowerCase());
         }
-        if (parsedUrl.query.brand) {
-            result = result.filter(p => p.brandName.toLowerCase() === parsedUrl.query.brand.toLowerCase());
+        if (query.brand) {
+            result = result.filter(p => p.brandName.toLowerCase() === query.brand.toLowerCase());
         }
-        if (parsedUrl.query.search) {
-            const q = parsedUrl.query.search.toLowerCase();
+        if (query.search) {
+            const q = query.search.toLowerCase();
             result = result.filter(p => p.productName.toLowerCase().includes(q) || (p.description && p.description.toLowerCase().includes(q)));
         }
-        return sendJson(res, 200, result);
+        return sendJson(res, 200, result, {}, req);
     }
 
     // API: Brands & Categories (Public + Admin Aliases)
     if ((pathname === '/api/brands' || pathname === '/api/admin/brands') && req.method === 'GET') {
+        if (db && db.isConnected()) {
+            const rows = await db.getBrandsWithCounts();
+            return sendJson(res, 200, rows, {}, req);
+        }
         const brandsWithCounts = brands.map(b => {
             const count = products.filter(p => p.brandId === b.brandId || (p.brandName && p.brandName.toLowerCase() === b.brandName.toLowerCase())).length;
-            return {
-                ...b,
-                productCount: count,
-                status: 'active'
-            };
+            return { ...b, productCount: count, status: 'active' };
         });
-        return sendJson(res, 200, brandsWithCounts);
+        return sendJson(res, 200, brandsWithCounts, {}, req);
     }
 
     if ((pathname === '/api/categories' || pathname === '/api/admin/categories') && req.method === 'GET') {
+        if (db && db.isConnected()) {
+            const rows = await db.getCategoriesWithCounts();
+            return sendJson(res, 200, rows, {}, req);
+        }
         const categoriesWithCounts = categories.map(c => {
             const count = products.filter(p => p.categoryId === c.categoryId || (p.categoryName && p.categoryName.toLowerCase() === c.categoryName.toLowerCase())).length;
-            return {
-                ...c,
-                productCount: count,
-                status: c.status || 'active'
-            };
+            return { ...c, productCount: count, status: c.status || 'active' };
         });
-        return sendJson(res, 200, categoriesWithCounts);
+        return sendJson(res, 200, categoriesWithCounts, {}, req);
     }
 
     // API: Single Product
     if (pathname.startsWith('/api/products/') && req.method === 'GET') {
-        const id = parseInt(pathname.split('/').pop());
+        const id = parseInt(pathname.split('/').pop(), 10);
+        if (db && db.isConnected()) {
+            const product = await db.getProductById(id);
+            if (product) return sendJson(res, 200, product, {}, req);
+            return sendJson(res, 404, { success: false, message: "Product not found" }, {}, req);
+        }
         const product = products.find(p => p.productId === id);
         if (product) {
-            return sendJson(res, 200, product);
+            return sendJson(res, 200, product, {}, req);
         }
-        return sendJson(res, 404, { success: false, message: "Product not found" });
+        return sendJson(res, 404, { success: false, message: "Product not found" }, {}, req);
     }
 
     // ========================================================
@@ -968,12 +1070,21 @@ const server = http.createServer(async (req, res) => {
         }
 
         // Duplicate email prevention
-        if (customers.some(c => c.email.toLowerCase() === email)) {
+        if (db && db.isConnected()) {
+            const existingCust = await db.getCustomerByEmail(email);
+            if (existingCust) {
+                return sendJson(res, 400, {
+                    success: false,
+                    code: "EMAIL_EXISTS",
+                    message: "An account with this email address already exists. Please log in."
+                }, {}, req);
+            }
+        } else if (customers.some(c => c.email.toLowerCase() === email)) {
             return sendJson(res, 400, {
                 success: false,
                 code: "EMAIL_EXISTS",
                 message: "An account with this email address already exists. Please log in."
-            });
+            }, {}, req);
         }
 
         let newId = customers.length > 0 ? Math.max(...customers.map(c => c.customerId)) + 1 : 1;
@@ -1003,8 +1114,9 @@ const server = http.createServer(async (req, res) => {
                 console.error("[DB] Customer registration error:", err.message);
                 return sendJson(res, 500, { success: false, message: "Database error during registration." }, {}, req);
             }
+        } else {
+            customers.push(newCust);
         }
-        customers.push(newCust);
 
         // Auto-login upon registration
         const sessionToken = "cust_" + crypto.randomBytes(24).toString('hex');
@@ -1015,9 +1127,10 @@ const server = http.createServer(async (req, res) => {
             email: newCust.email,
             city: newCust.city
         };
-        customerSessions.set(sessionToken, sessionProfile);
         if (db && db.isConnected()) {
             await db.saveSession(sessionToken, 'customer', sessionProfile);
+        } else {
+            customerSessions.set(sessionToken, sessionProfile);
         }
 
         return sendJson(res, 200, {
@@ -1040,7 +1153,10 @@ const server = http.createServer(async (req, res) => {
         const email = (body.email || '').trim().toLowerCase();
         const password = body.password || '';
 
-        const cust = customers.find(c => c.email.toLowerCase() === email);
+        const cust = (db && db.isConnected())
+            ? await db.getCustomerByEmail(email)
+            : customers.find(c => c.email.toLowerCase() === email);
+
         if (!cust || !verifyPassword(password, cust.passwordHash)) {
             return sendJson(res, 401, {
                 success: false,
@@ -1054,7 +1170,6 @@ const server = http.createServer(async (req, res) => {
             }, {}, req);
         }
 
-        // Generate Secure Session Token
         const sessionToken = "cust_" + crypto.randomBytes(24).toString('hex');
         const sessionProfile = {
             customerId: cust.customerId,
@@ -1063,9 +1178,10 @@ const server = http.createServer(async (req, res) => {
             email: cust.email,
             city: cust.city
         };
-        customerSessions.set(sessionToken, sessionProfile);
         if (db && db.isConnected()) {
             await db.saveSession(sessionToken, 'customer', sessionProfile);
+        } else {
+            customerSessions.set(sessionToken, sessionProfile);
         }
 
         return sendJson(res, 200, {
@@ -1118,7 +1234,9 @@ const server = http.createServer(async (req, res) => {
         if (!customer) {
             return sendJson(res, 401, { success: false, code: "AUTH_REQUIRED", message: "Please log in to view your orders." }, {}, req);
         }
-        const userOrders = orders.filter(o => o.customerId === customer.customerId || o.email.toLowerCase() === customer.email.toLowerCase());
+        const userOrders = (db && db.isConnected())
+            ? await db.getOrdersByCustomer(customer.customerId, customer.email)
+            : orders.filter(o => o.customerId === customer.customerId || o.email.toLowerCase() === customer.email.toLowerCase());
         return sendJson(res, 200, { success: true, orders: userOrders }, {}, req);
     }
 
@@ -1186,7 +1304,36 @@ const server = http.createServer(async (req, res) => {
             return sendJson(res, 400, { success: false, message: "Delivery address is required." }, {}, req);
         }
 
-        // Stock Validation & Backend Price Recalculation
+        if (db && db.isConnected()) {
+            try {
+                const created = await db.createOrderFromCart(
+                    customer,
+                    rawItems,
+                    deliveryAddress,
+                    body.phone,
+                    body.promoCode,
+                    body.paymentMethod,
+                    body.transactionId
+                );
+                return sendJson(res, 200, {
+                    success: true,
+                    orderId: created.orderId,
+                    totalAmount: created.totalAmount,
+                    paymentMethod: created.paymentMethod,
+                    paymentStatus: created.paymentStatus,
+                    transactionId: created.transactionId,
+                    message: created.isCOD ? "Order confirmed! Cash on Delivery will be collected upon arrival." : "Order placed and payment successfully recorded!"
+                }, {}, req);
+            } catch (err) {
+                if (err.status === 400) {
+                    return sendJson(res, 400, { success: false, code: err.code, message: err.message }, {}, req);
+                }
+                console.error("[DB] Create order error:", err.message);
+                return sendJson(res, 500, { success: false, message: "Unable to persist order to database." }, {}, req);
+            }
+        }
+
+        // In-memory local dev fallback
         let subtotal = 0;
         const verifiedOrderItems = [];
         const stockReservations = [];
@@ -1216,7 +1363,6 @@ const server = http.createServer(async (req, res) => {
             }
 
             stockReservations.push({ product: p, qty: requestedQty });
-
             const itemPrice = Number(p.price) || 0;
             subtotal += itemPrice * requestedQty;
 
@@ -1235,18 +1381,15 @@ const server = http.createServer(async (req, res) => {
         const shippingFee = subtotal >= 999 ? 0 : 99;
         let discountAmount = 0;
         const promoUpper = (body.promoCode || '').trim().toUpperCase();
-        if (promoUpper === "SOLE10") {
-            discountAmount = Math.round(subtotal * 0.10);
-        } else if (promoUpper === "WELCOME20") {
-            discountAmount = Math.round(subtotal * 0.20);
-        }
+        if (promoUpper === "SOLE10") discountAmount = Math.round(subtotal * 0.10);
+        else if (promoUpper === "WELCOME20") discountAmount = Math.round(subtotal * 0.20);
         const totalAmount = Math.max(0, subtotal + shippingFee - discountAmount);
 
         const paymentMethod = body.paymentMethod || "Cash on Delivery";
         const isCOD = paymentMethod.toLowerCase().includes("cash") || paymentMethod.toLowerCase().includes("cod");
         const paymentStatus = isCOD ? "Pending on Delivery" : "Paid";
         const orderStatus = "Confirmed";
-        let newOrderId = Math.floor(1000 + Math.random() * 9000);
+        const newOrderId = Math.floor(1000 + Math.random() * 9000);
         const transactionId = body.transactionId || (isCOD ? `SS_COD_${Date.now()}_` + Math.floor(1000 + Math.random() * 9000) : `SS_TXN_${Date.now()}_` + Math.floor(1000 + Math.random() * 9000));
 
         const newOrder = {
@@ -1256,46 +1399,29 @@ const server = http.createServer(async (req, res) => {
             phone: body.phone || customer.phone,
             email: customer.email,
             address: deliveryAddress,
-            subtotal: subtotal,
-            shippingFee: shippingFee,
-            discountAmount: discountAmount,
-            totalAmount: totalAmount,
-            paymentMethod: paymentMethod,
-            paymentStatus: paymentStatus,
-            transactionId: transactionId,
-            orderStatus: orderStatus,
+            subtotal,
+            shippingFee,
+            discountAmount,
+            totalAmount,
+            paymentMethod,
+            paymentStatus,
+            transactionId,
+            orderStatus,
             orderDate: new Date().toISOString().replace('T', ' ').substring(0, 19),
             items: verifiedOrderItems
         };
 
-        if (db && db.isConnected()) {
-            try {
-                newOrder.orderId = await db.createOrder(newOrder);
-            } catch (err) {
-                if (err.message && err.message.startsWith('OUT_OF_STOCK:')) {
-                    return sendJson(res, 400, {
-                        success: false,
-                        code: "OUT_OF_STOCK",
-                        message: `Insufficient stock for "${err.message.split(':')[1]}".`
-                    }, {}, req);
-                }
-                console.error("[DB] Create order error:", err.message);
-                return sendJson(res, 500, { success: false, message: "Unable to persist order to database." }, {}, req);
-            }
-        }
-
-        // Deduct stock in memory cache only after DB commit succeeds
         stockReservations.forEach(r => { r.product.stock -= r.qty; });
-        verifiedOrderItems.forEach(it => { it.orderId = newOrder.orderId; });
+        verifiedOrderItems.forEach(it => { it.orderId = newOrderId; });
         orders.unshift(newOrder);
 
         return sendJson(res, 200, {
             success: true,
-            orderId: newOrder.orderId,
-            totalAmount: totalAmount,
-            paymentMethod: paymentMethod,
-            paymentStatus: paymentStatus,
-            transactionId: transactionId,
+            orderId: newOrderId,
+            totalAmount,
+            paymentMethod,
+            paymentStatus,
+            transactionId,
             message: isCOD ? "Order confirmed! Cash on Delivery will be collected upon arrival." : "Order placed and payment successfully recorded!"
         }, {}, req);
     }
@@ -1366,7 +1492,9 @@ const server = http.createServer(async (req, res) => {
     // Track Single Order
     if (pathname === '/api/orders/track' && req.method === 'POST') {
         const body = await parseBody(req);
-        const order = orders.find(o => o.orderId == body.orderId && (o.phone == body.phone || (body.email && o.email.toLowerCase() === String(body.email).toLowerCase())));
+        const order = (db && db.isConnected())
+            ? await db.getOrderForTracking(parseInt(body.orderId, 10), body.phone, body.email)
+            : orders.find(o => o.orderId == body.orderId && (o.phone == body.phone || (body.email && o.email.toLowerCase() === String(body.email).toLowerCase())));
         if (order) {
             return sendJson(res, 200, { success: true, order: order }, {}, req);
         }
@@ -1377,6 +1505,10 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/orders/cancel' && req.method === 'POST') {
         const body = await parseBody(req);
         const customer = await getAuthenticatedCustomer();
+        if (db && db.isConnected()) {
+            const resObj = await db.cancelCustomerOrder(parseInt(body.orderId, 10), body.phone, customer);
+            return sendJson(res, resObj.status, { success: resObj.success, message: resObj.message }, {}, req);
+        }
         const order = orders.find(o => o.orderId == body.orderId && (
             (body.phone && o.phone == body.phone) ||
             (customer && (o.customerId === customer.customerId || o.email.toLowerCase() === customer.email.toLowerCase()))
@@ -1387,9 +1519,6 @@ const server = http.createServer(async (req, res) => {
             }
             if (order.orderStatus === 'Delivered') {
                 return sendJson(res, 400, { success: false, message: "Delivered orders cannot be cancelled." }, {}, req);
-            }
-            if (db && db.isConnected()) {
-                await db.updateOrderStatus(order.orderId, "Cancelled", order.paymentStatus, order.items);
             }
             order.orderStatus = "Cancelled";
             if (Array.isArray(order.items)) {
@@ -1411,14 +1540,25 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/admin/login' && req.method === 'POST') {
         const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '127.0.0.1';
         const now = Date.now();
-        const attempts = loginAttempts.get(ip) || { count: 0, lastTime: 0 };
+        const useDb = Boolean(db && db.isConnected());
 
-        if (attempts.count >= 5 && now - attempts.lastTime < 60000) {
-            const waitSec = Math.ceil((60000 - (now - attempts.lastTime)) / 1000);
-            return sendJson(res, 429, {
-                success: false,
-                message: `Too many failed attempts. Try again in ${waitSec} seconds.`
-            }, {}, req);
+        if (useDb) {
+            const rl = await db.checkRateLimit(ip, 60000, 5);
+            if (rl.limited) {
+                return sendJson(res, 429, {
+                    success: false,
+                    message: `Too many failed attempts. Try again in ${rl.waitSec} seconds.`
+                }, {}, req);
+            }
+        } else {
+            const attempts = loginAttempts.get(ip) || { count: 0, lastTime: 0 };
+            if (attempts.count >= 5 && now - attempts.lastTime < 60000) {
+                const waitSec = Math.ceil((60000 - (now - attempts.lastTime)) / 1000);
+                return sendJson(res, 429, {
+                    success: false,
+                    message: `Too many failed attempts. Try again in ${waitSec} seconds.`
+                }, {}, req);
+            }
         }
 
         const body = await parseBody(req);
@@ -1427,22 +1567,20 @@ const server = http.createServer(async (req, res) => {
 
         let authenticated = false;
 
-        // 1. Verify against MySQL admins table if connected
-        if (db && db.isConnected()) {
+        if (useDb) {
             const dbAdmin = await db.verifyAdminFromDb(username, password, verifyPassword);
             if (dbAdmin && dbAdmin.username) {
                 authenticated = true;
             }
         }
 
-        // 2. Verify against configured runtime/environment admin credentials
         if (!authenticated && runtimeAdmin.username && runtimeAdmin.passwordHash) {
             if (username === runtimeAdmin.username && verifyPassword(password, runtimeAdmin.passwordHash)) {
                 authenticated = true;
             }
         }
 
-        if (IS_PROD && !runtimeAdmin.username && !(db && db.isConnected())) {
+        if (IS_PROD && !runtimeAdmin.username && !useDb) {
             return sendJson(res, 503, {
                 success: false,
                 message: "Administrator credentials are not configured for production."
@@ -1450,20 +1588,27 @@ const server = http.createServer(async (req, res) => {
         }
 
         if (authenticated) {
-            loginAttempts.delete(ip);
             const sessionId = "adm_" + crypto.randomBytes(24).toString('hex');
-            adminSessions.set(sessionId, username);
-            if (db && db.isConnected()) {
+            if (useDb) {
+                await db.clearLoginAttempts(ip);
                 await db.saveSession(sessionId, 'admin', { username });
+            } else {
+                loginAttempts.delete(ip);
+                adminSessions.set(sessionId, username);
             }
             return sendJson(res, 200, { success: true, message: "Login successful" }, {
                 'Set-Cookie': buildCookie('SOLESTYLE_SESSION', sessionId, req, 86400)
             }, req);
         }
 
-        attempts.count += 1;
-        attempts.lastTime = now;
-        loginAttempts.set(ip, attempts);
+        if (useDb) {
+            await db.recordFailedLogin(ip, 60000);
+        } else {
+            const attempts = loginAttempts.get(ip) || { count: 0, lastTime: 0 };
+            attempts.count = (now - attempts.lastTime < 60000) ? attempts.count + 1 : 1;
+            attempts.lastTime = now;
+            loginAttempts.set(ip, attempts);
+        }
         return sendJson(res, 401, { success: false, message: "Invalid administrator username or password" }, {}, req);
     }
 
@@ -1486,15 +1631,20 @@ const server = http.createServer(async (req, res) => {
         }, req);
     }
 
-    // Enforce admin session on all remaining /api/admin/* endpoints (except public GET /api/admin/brands|categories aliases handled earlier)
+    // Enforce admin session on all remaining /api/admin/* endpoints
     if (pathname.startsWith('/api/admin/')) {
         const adminName = await getAuthenticatedAdmin();
         if (!adminName) {
             return sendJson(res, 401, { success: false, message: "Please login first" }, {}, req);
         }
+        const useDb = Boolean(db && db.isConnected());
 
         // Admin Dashboard Metrics
         if (pathname === '/api/admin/dashboard' && req.method === 'GET') {
+            if (useDb) {
+                const metrics = await db.getAdminDashboard();
+                return sendJson(res, 200, metrics, {}, req);
+            }
             const activeOrders = orders.filter(o => o.orderStatus !== 'Cancelled').length;
             const totalRevenue = orders.filter(o => o.orderStatus !== 'Cancelled')
                 .reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
@@ -1520,6 +1670,10 @@ const server = http.createServer(async (req, res) => {
 
         // Admin Customers List
         if (pathname === '/api/admin/customers' && req.method === 'GET') {
+            if (useDb) {
+                const customerList = await db.getAdminCustomers();
+                return sendJson(res, 200, { success: true, customers: customerList }, {}, req);
+            }
             const customerList = customers.map(c => {
                 const customerOrders = orders.filter(o => o.customerId === c.customerId || o.email === c.email || o.phone === c.phone);
                 const totalSpent = customerOrders.reduce((sum, o) => sum + (Number(o.totalAmount) || 0), 0);
@@ -1541,12 +1695,15 @@ const server = http.createServer(async (req, res) => {
         // Admin Customer Status Toggle
         if (pathname === '/api/admin/customers/toggle-status' && req.method === 'POST') {
             const body = await parseBody(req);
-            const customerId = parseInt(body.customerId);
+            const customerId = parseInt(body.customerId, 10);
+            if (useDb) {
+                const nextStatus = await db.toggleCustomerStatus(customerId);
+                if (!nextStatus) return sendJson(res, 404, { success: false, message: "Customer not found" }, {}, req);
+                return sendJson(res, 200, { success: true, message: `Customer status updated to ${nextStatus}`, status: nextStatus }, {}, req);
+            }
             const c = customers.find(cust => cust.customerId === customerId);
             if (c) {
-                const nextStatus = (c.status === 'Suspended') ? 'Active' : 'Suspended';
-                if (db && db.isConnected()) await db.toggleCustomerStatus(customerId, nextStatus);
-                c.status = nextStatus;
+                c.status = (c.status === 'Suspended') ? 'Active' : 'Suspended';
                 return sendJson(res, 200, { success: true, message: `Customer status updated to ${c.status}`, status: c.status }, {}, req);
             }
             return sendJson(res, 404, { success: false, message: "Customer not found" }, {}, req);
@@ -1554,14 +1711,16 @@ const server = http.createServer(async (req, res) => {
 
         // Admin Inventory Overview
         if (pathname === '/api/admin/inventory' && req.method === 'GET') {
+            if (useDb) {
+                const inventoryList = await db.getAdminInventory();
+                return sendJson(res, 200, { success: true, inventory: inventoryList }, {}, req);
+            }
             const inventoryList = products.map(p => {
                 const stock = Number(p.stock) || 0;
                 let stockStatus = 'In Stock';
                 if (stock <= 0) stockStatus = 'Out of Stock';
                 else if (stock <= 5) stockStatus = 'Low Stock';
-
                 const sku = p.sku || p.productSku || `SS-${(p.brandName || 'SOL').substring(0,3).toUpperCase()}-${String(p.productId).padStart(3, '0')}`;
-
                 return {
                     productId: p.productId,
                     productName: p.productName,
@@ -1585,11 +1744,18 @@ const server = http.createServer(async (req, res) => {
         // Admin Inventory Stock Update
         if (pathname === '/api/admin/inventory/update-stock' && req.method === 'POST') {
             const body = await parseBody(req);
-            const productId = parseInt(body.productId);
-            const newStock = parseInt(body.stock);
+            const productId = parseInt(body.productId, 10);
+            const newStock = parseInt(body.stock, 10);
+            if (isNaN(productId) || isNaN(newStock) || newStock < 0) {
+                return sendJson(res, 400, { success: false, message: "Invalid product or stock count" }, {}, req);
+            }
+            if (useDb) {
+                const ok = await db.updateProductStock(productId, newStock);
+                if (!ok) return sendJson(res, 404, { success: false, message: "Product not found" }, {}, req);
+                return sendJson(res, 200, { success: true, message: `Stock updated to ${newStock}` }, {}, req);
+            }
             const p = products.find(prod => prod.productId === productId);
-            if (p && !isNaN(newStock) && newStock >= 0) {
-                if (db && db.isConnected()) await db.updateProductStock(productId, newStock);
+            if (p) {
                 p.stock = newStock;
                 return sendJson(res, 200, { success: true, message: `Stock updated to ${newStock}` }, {}, req);
             }
@@ -1604,14 +1770,21 @@ const server = http.createServer(async (req, res) => {
             if (!name) {
                 return sendJson(res, 400, { success: false, message: "Brand name is required" }, {}, req);
             }
-            const isDuplicate = brands.some(b => b.brandName.toLowerCase() === name.toLowerCase());
-            if (isDuplicate) {
+            if (useDb) {
+                try {
+                    const newBrand = await db.addBrand(name, description);
+                    return sendJson(res, 200, { success: true, message: `Brand "${name}" successfully registered!`, brand: newBrand }, {}, req);
+                } catch (err) {
+                    if (err.code === 'ER_DUP_ENTRY') {
+                        return sendJson(res, 400, { success: false, message: `Brand "${name}" already exists in the catalog` }, {}, req);
+                    }
+                    throw err;
+                }
+            }
+            if (brands.some(b => b.brandName.toLowerCase() === name.toLowerCase())) {
                 return sendJson(res, 400, { success: false, message: `Brand "${name}" already exists in the catalog` }, {}, req);
             }
-            let nextId = brands.length > 0 ? Math.max(...brands.map(b => b.brandId || 0)) + 1 : 1;
-            if (db && db.isConnected()) {
-                nextId = await db.addBrand(name, description);
-            }
+            const nextId = brands.length > 0 ? Math.max(...brands.map(b => b.brandId || 0)) + 1 : 1;
             const newBrand = { brandId: nextId, brandName: name, description: description, status: 'active', createdAt: new Date().toISOString() };
             brands.push(newBrand);
             return sendJson(res, 200, { success: true, message: `Brand "${name}" successfully registered!`, brand: newBrand }, {}, req);
@@ -1619,11 +1792,13 @@ const server = http.createServer(async (req, res) => {
 
         if (pathname === '/api/admin/brands/delete' && req.method === 'POST') {
             const body = await parseBody(req);
-            const id = parseInt(body.brandId);
-            const brandToDelete = brands.find(b => b.brandId === id);
-            if (!brandToDelete) {
-                return sendJson(res, 404, { success: false, message: "Brand not found" }, {}, req);
+            const id = parseInt(body.brandId, 10);
+            if (useDb) {
+                const resObj = await db.deleteBrandSafe(id);
+                return sendJson(res, resObj.status, { success: resObj.success, message: resObj.message }, {}, req);
             }
+            const brandToDelete = brands.find(b => b.brandId === id);
+            if (!brandToDelete) return sendJson(res, 404, { success: false, message: "Brand not found" }, {}, req);
             const linkedProducts = products.filter(p => p.brandId === id || (p.brandName && p.brandName.toLowerCase() === brandToDelete.brandName.toLowerCase()));
             if (linkedProducts.length > 0) {
                 return sendJson(res, 400, {
@@ -1631,7 +1806,6 @@ const server = http.createServer(async (req, res) => {
                     message: `Cannot delete brand "${brandToDelete.brandName}": It is associated with ${linkedProducts.length} product(s) in your catalog. Please reassign or remove those products first.`
                 }, {}, req);
             }
-            if (db && db.isConnected()) await db.deleteBrand(id);
             brands = brands.filter(b => b.brandId !== id);
             return sendJson(res, 200, { success: true, message: `Brand "${brandToDelete.brandName}" deleted successfully` }, {}, req);
         }
@@ -1644,14 +1818,21 @@ const server = http.createServer(async (req, res) => {
             if (!name) {
                 return sendJson(res, 400, { success: false, message: "Category name is required" }, {}, req);
             }
-            const isDuplicate = categories.some(c => c.categoryName.toLowerCase() === name.toLowerCase());
-            if (isDuplicate) {
+            if (useDb) {
+                try {
+                    const newCat = await db.addCategory(name, description);
+                    return sendJson(res, 200, { success: true, message: `Category "${name}" added successfully!`, category: newCat }, {}, req);
+                } catch (err) {
+                    if (err.code === 'ER_DUP_ENTRY') {
+                        return sendJson(res, 400, { success: false, message: `Category "${name}" already exists in the catalog` }, {}, req);
+                    }
+                    throw err;
+                }
+            }
+            if (categories.some(c => c.categoryName.toLowerCase() === name.toLowerCase())) {
                 return sendJson(res, 400, { success: false, message: `Category "${name}" already exists in the catalog` }, {}, req);
             }
-            let nextId = categories.length > 0 ? Math.max(...categories.map(c => c.categoryId || 0)) + 1 : 1;
-            if (db && db.isConnected()) {
-                nextId = await db.addCategory(name, description);
-            }
+            const nextId = categories.length > 0 ? Math.max(...categories.map(c => c.categoryId || 0)) + 1 : 1;
             const newCat = { categoryId: nextId, categoryName: name, description: description, status: 'active' };
             categories.push(newCat);
             return sendJson(res, 200, { success: true, message: `Category "${name}" added successfully!`, category: newCat }, {}, req);
@@ -1659,21 +1840,21 @@ const server = http.createServer(async (req, res) => {
 
         if (pathname === '/api/admin/categories/edit' && req.method === 'POST') {
             const body = await parseBody(req);
-            const id = parseInt(body.categoryId);
+            const id = parseInt(body.categoryId, 10);
             const name = (body.categoryName || '').trim();
             const description = (body.description || '').trim();
-            const cat = categories.find(c => c.categoryId === id);
-            if (!cat) {
-                return sendJson(res, 404, { success: false, message: "Category not found" }, {}, req);
-            }
             if (!name) {
                 return sendJson(res, 400, { success: false, message: "Category name is required" }, {}, req);
             }
-            const isDuplicate = categories.some(c => c.categoryId !== id && c.categoryName.toLowerCase() === name.toLowerCase());
-            if (isDuplicate) {
+            if (useDb) {
+                const resObj = await db.updateCategory(id, name, description);
+                return sendJson(res, resObj.status, { success: resObj.success, message: resObj.message }, {}, req);
+            }
+            const cat = categories.find(c => c.categoryId === id);
+            if (!cat) return sendJson(res, 404, { success: false, message: "Category not found" }, {}, req);
+            if (categories.some(c => c.categoryId !== id && c.categoryName.toLowerCase() === name.toLowerCase())) {
                 return sendJson(res, 400, { success: false, message: `Category "${name}" already exists` }, {}, req);
             }
-            if (db && db.isConnected()) await db.updateCategory(id, name, description);
             const oldName = cat.categoryName;
             cat.categoryName = name;
             if (description !== undefined) cat.description = description;
@@ -1687,11 +1868,13 @@ const server = http.createServer(async (req, res) => {
 
         if (pathname === '/api/admin/categories/delete' && req.method === 'POST') {
             const body = await parseBody(req);
-            const id = parseInt(body.categoryId);
-            const catToDelete = categories.find(c => c.categoryId === id);
-            if (!catToDelete) {
-                return sendJson(res, 404, { success: false, message: "Category not found" }, {}, req);
+            const id = parseInt(body.categoryId, 10);
+            if (useDb) {
+                const resObj = await db.deleteCategorySafe(id);
+                return sendJson(res, resObj.status, { success: resObj.success, message: resObj.message }, {}, req);
             }
+            const catToDelete = categories.find(c => c.categoryId === id);
+            if (!catToDelete) return sendJson(res, 404, { success: false, message: "Category not found" }, {}, req);
             const linkedProducts = products.filter(p => p.categoryId === id || (p.categoryName && p.categoryName.toLowerCase() === catToDelete.categoryName.toLowerCase()));
             if (linkedProducts.length > 0) {
                 return sendJson(res, 400, {
@@ -1699,7 +1882,6 @@ const server = http.createServer(async (req, res) => {
                     message: `Cannot delete category "${catToDelete.categoryName}": It is associated with ${linkedProducts.length} product(s) in your store catalog. Please reassign or remove those products first.`
                 }, {}, req);
             }
-            if (db && db.isConnected()) await db.deleteCategory(id);
             categories = categories.filter(c => c.categoryId !== id);
             return sendJson(res, 200, { success: true, message: `Category "${catToDelete.categoryName}" deleted successfully` }, {}, req);
         }
@@ -1707,11 +1889,10 @@ const server = http.createServer(async (req, res) => {
         // Admin Product CRUD
         if (pathname === '/api/admin/products/add' && req.method === 'POST') {
             const body = await parseBody(req);
-            const brandId = parseInt(body.brandId);
-            const categoryId = parseInt(body.categoryId);
-            let nextId = products.length > 0 ? Math.max(...products.map(p => p.productId || 0)) + 1 : 1;
+            const brandId = parseInt(body.brandId, 10);
+            const categoryId = parseInt(body.categoryId, 10);
             const newProduct = {
-                productId: nextId,
+                productId: products.length > 0 ? Math.max(...products.map(p => p.productId || 0)) + 1 : 1,
                 productName: body.productName,
                 brandName: (brands.find(b => b.brandId == brandId) || {}).brandName || 'SoleStyle',
                 brandId: brandId,
@@ -1721,39 +1902,55 @@ const server = http.createServer(async (req, res) => {
                 description: body.description,
                 price: parseFloat(body.price),
                 originalPrice: parseFloat(body.originalPrice || (body.price * 1.25)),
-                discountPercent: parseInt(body.discountPercent || 20),
+                discountPercent: parseInt(body.discountPercent || 20, 10),
                 sizes: body.sizes ? (Array.isArray(body.sizes) ? body.sizes : body.sizes.split(',').map(s => s.trim())) : ["UK 7", "UK 8", "UK 9", "UK 10"],
                 colors: body.colors ? (Array.isArray(body.colors) ? body.colors : body.colors.split(',').map(c => c.trim())) : ["Black", "Brown"],
                 image: body.image || 'running.jpg',
-                stock: parseInt(body.stock) || 0,
+                stock: parseInt(body.stock, 10) || 0,
                 rating: 4.8,
                 reviewCount: 1,
                 status: 'active'
             };
-            if (db && db.isConnected()) {
+            if (useDb) {
                 newProduct.productId = await db.addProduct(newProduct);
+            } else {
+                products.push(newProduct);
             }
-            products.push(newProduct);
             return sendJson(res, 200, { success: true, message: "Product added successfully", productId: newProduct.productId }, {}, req);
         }
 
         if (pathname === '/api/admin/products/update' && req.method === 'POST') {
             const body = await parseBody(req);
-            const id = parseInt(body.productId);
+            const id = parseInt(body.productId, 10);
+            if (useDb) {
+                const updated = await db.updateProduct({
+                    productId: id,
+                    productName: body.productName,
+                    brandId: parseInt(body.brandId, 10) || undefined,
+                    categoryId: parseInt(body.categoryId, 10) || undefined,
+                    description: body.description,
+                    price: parseFloat(body.price) || undefined,
+                    image: body.image,
+                    stock: (body.stock !== undefined && body.stock !== '') ? parseInt(body.stock, 10) : undefined,
+                    sizes: body.sizes ? (Array.isArray(body.sizes) ? body.sizes : body.sizes.split(',').map(s => s.trim())) : undefined,
+                    colors: body.colors ? (Array.isArray(body.colors) ? body.colors : body.colors.split(',').map(c => c.trim())) : undefined
+                });
+                if (!updated) return sendJson(res, 404, { success: false, message: "Product not found" }, {}, req);
+                return sendJson(res, 200, { success: true, message: "Product updated successfully" }, {}, req);
+            }
             const idx = products.findIndex(p => p.productId === id);
             if (idx !== -1) {
                 products[idx].productName = body.productName || products[idx].productName;
-                products[idx].brandId = parseInt(body.brandId) || products[idx].brandId;
+                products[idx].brandId = parseInt(body.brandId, 10) || products[idx].brandId;
                 products[idx].brandName = (brands.find(b => b.brandId == products[idx].brandId) || {}).brandName || products[idx].brandName;
-                products[idx].categoryId = parseInt(body.categoryId) || products[idx].categoryId;
+                products[idx].categoryId = parseInt(body.categoryId, 10) || products[idx].categoryId;
                 products[idx].categoryName = (categories.find(c => c.categoryId == products[idx].categoryId) || {}).categoryName || products[idx].categoryName;
                 products[idx].description = body.description || products[idx].description;
                 products[idx].price = parseFloat(body.price) || products[idx].price;
                 products[idx].image = body.image || products[idx].image;
-                if (body.stock !== undefined && body.stock !== '') products[idx].stock = parseInt(body.stock);
+                if (body.stock !== undefined && body.stock !== '') products[idx].stock = parseInt(body.stock, 10);
                 if (body.sizes) products[idx].sizes = Array.isArray(body.sizes) ? body.sizes : body.sizes.split(',').map(s => s.trim());
                 if (body.colors) products[idx].colors = Array.isArray(body.colors) ? body.colors : body.colors.split(',').map(c => c.trim());
-                if (db && db.isConnected()) await db.updateProduct(products[idx]);
                 return sendJson(res, 200, { success: true, message: "Product updated successfully" }, {}, req);
             }
             return sendJson(res, 404, { success: false, message: "Product not found" }, {}, req);
@@ -1761,23 +1958,21 @@ const server = http.createServer(async (req, res) => {
 
         if (pathname === '/api/admin/products/delete' && req.method === 'POST') {
             const body = await parseBody(req);
-            const id = parseInt(body.productId);
-            if (db && db.isConnected()) await db.deleteProduct(id);
-            products = products.filter(p => p.productId !== id);
+            const id = parseInt(body.productId, 10);
+            if (useDb) await db.deleteProduct(id);
+            else products = products.filter(p => p.productId !== id);
             return sendJson(res, 200, { success: true, message: "Product deleted successfully" }, {}, req);
         }
 
-        // Admin Image Upload (multipart/form-data)
+        // Admin Image Upload (Persistent Cloud Storage: Vercel Blob / Cloudinary / MySQL)
         if (pathname === '/api/admin/products/upload-image' && req.method === 'POST') {
             try {
                 const { ext, fileBuffer } = await parseMultipartImage(req);
-                const filename = `${crypto.randomUUID()}${ext}`;
-                const imagesDir = path.join(PUBLIC_DIR, 'images');
-                if (!fs.existsSync(imagesDir)) fs.mkdirSync(imagesDir, { recursive: true });
-                fs.writeFileSync(path.join(imagesDir, filename), fileBuffer);
+                const uploaded = await uploadImageToPersistentStorage(ext, fileBuffer);
                 return sendJson(res, 200, {
                     success: true,
-                    image: filename,
+                    image: uploaded.url,
+                    storage: uploaded.storage,
                     message: "Product photography uploaded successfully"
                 }, {}, req);
             } catch (uploadErr) {
@@ -1790,31 +1985,27 @@ const server = http.createServer(async (req, res) => {
 
         // Admin Orders
         if (pathname === '/api/admin/orders' && req.method === 'GET') {
-            return sendJson(res, 200, { success: true, orders: orders }, {}, req);
+            const allOrders = useDb ? await db.getAllOrders() : orders;
+            return sendJson(res, 200, { success: true, orders: allOrders }, {}, req);
         }
 
         if (pathname === '/api/admin/orders/update-status' && req.method === 'POST') {
             const body = await parseBody(req);
+            const newStatus = body.status || body.orderStatus;
+            if (useDb) {
+                const updated = await db.updateOrderStatus(parseInt(body.orderId, 10), newStatus);
+                if (!updated) return sendJson(res, 404, { success: false, message: "Order not found" }, {}, req);
+                return sendJson(res, 200, { success: true, message: `Order #${updated.orderId} status updated to ${newStatus}` }, {}, req);
+            }
             const order = orders.find(o => o.orderId == body.orderId);
             if (order) {
                 const prevStatus = order.orderStatus;
-                const newStatus = body.status || body.orderStatus;
-                let nextPaymentStatus = order.paymentStatus;
-                if (newStatus === 'Delivered' && order.paymentMethod === 'Cash on Delivery') {
-                    nextPaymentStatus = 'Paid (Collected)';
-                }
-                const restoreItems = (newStatus === 'Cancelled' && prevStatus !== 'Cancelled' && Array.isArray(order.items))
-                    ? order.items
-                    : null;
-
-                if (db && db.isConnected()) {
-                    await db.updateOrderStatus(order.orderId, newStatus, nextPaymentStatus, restoreItems);
-                }
-
                 order.orderStatus = newStatus;
-                order.paymentStatus = nextPaymentStatus;
-                if (restoreItems) {
-                    restoreItems.forEach(it => {
+                if (newStatus === 'Delivered' && order.paymentMethod === 'Cash on Delivery') {
+                    order.paymentStatus = 'Paid (Collected)';
+                }
+                if (newStatus === 'Cancelled' && prevStatus !== 'Cancelled' && Array.isArray(order.items)) {
+                    order.items.forEach(it => {
                         const p = products.find(prod => prod.productId === it.productId);
                         if (p) p.stock += (it.quantity || 1);
                     });
@@ -1826,9 +2017,9 @@ const server = http.createServer(async (req, res) => {
 
         if (pathname === '/api/admin/orders/delete' && req.method === 'POST') {
             const body = await parseBody(req);
-            const id = parseInt(body.orderId);
-            if (db && db.isConnected()) await db.deleteOrder(id);
-            orders = orders.filter(o => o.orderId !== id);
+            const id = parseInt(body.orderId, 10);
+            if (useDb) await db.deleteOrder(id);
+            else orders = orders.filter(o => o.orderId !== id);
             return sendJson(res, 200, { success: true, message: "Order deleted successfully" }, {}, req);
         }
 
@@ -1837,11 +2028,11 @@ const server = http.createServer(async (req, res) => {
             const body = await parseBody(req);
             const newUsername = (body.newUsername || '').trim();
             if (newUsername.length >= 3) {
-                if (db && db.isConnected()) await db.updateAdminUsername(adminName, newUsername);
+                if (useDb) await db.updateAdminUsername(adminName, newUsername);
                 runtimeAdmin.username = newUsername;
                 if (sessionId) {
-                    adminSessions.set(sessionId, newUsername);
-                    if (db && db.isConnected()) await db.saveSession(sessionId, 'admin', { username: newUsername });
+                    if (useDb) await db.saveSession(sessionId, 'admin', { username: newUsername });
+                    else adminSessions.set(sessionId, newUsername);
                 }
                 return sendJson(res, 200, { success: true, message: "Username updated successfully!" }, {}, req);
             }
@@ -1853,7 +2044,7 @@ const server = http.createServer(async (req, res) => {
             const newPassword = (body.newPassword || '').trim();
             if (newPassword.length >= 8) {
                 const newHash = hashPassword(newPassword);
-                if (db && db.isConnected()) await db.updateAdminPassword(adminName, newHash);
+                if (useDb) await db.updateAdminPassword(adminName, newHash);
                 runtimeAdmin.passwordHash = newHash;
                 return sendJson(res, 200, { success: true, message: "Password updated successfully!" }, {}, req);
             }
@@ -1863,7 +2054,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 404, { success: false, message: "Admin API endpoint not found" }, {}, req);
     }
 
-    // Static Files Handler
+    // Static Files Handler (Used when running Node server locally; Vercel CDN serves SoleStyle/public in prod)
     let filePath = pathname === '/' ? '/index.html' : pathname;
     const fullPath = path.normalize(path.join(PUBLIC_DIR, filePath));
 
@@ -1883,35 +2074,48 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': contentType, ...getSecurityHeaders(req) });
         fs.createReadStream(fullPath).pipe(res);
     });
-});
+}
 
 async function startServer() {
-    if (db) {
-        const pool = await db.initDatabase({ brands, categories, products }, hashPassword);
-        if (pool) {
-            try {
-                const loaded = await db.loadAllData();
-                if (loaded) {
-                    brands = loaded.brands;
-                    categories = loaded.categories;
-                    products = loaded.products;
-                    customers = loaded.customers;
-                    orders = loaded.orders;
-                }
-                console.log(`[DB] Connected to MySQL (${products.length} products, ${brands.length} brands, ${categories.length} categories)`);
-            } catch (err) {
-                console.error('[DB] Initial load error:', err.message);
-            }
-        } else if (db.getStatus().configured) {
-            console.warn('[DB] MySQL configured but connection failed; running with in-memory fallback.');
-        } else {
-            console.log('[DB] No MySQL env vars detected; running in local in-memory mode.');
-        }
+    await ensureInitialized();
+    const status = db ? db.getStatus() : { connected: false, configured: false };
+    if (status.connected) {
+        console.log('[DB] Connected to MySQL (database-backed reads/writes active)');
+    } else if (status.configured) {
+        console.warn('[DB] MySQL configured but connection failed; running with in-memory fallback.');
+    } else {
+        console.log('[DB] No MySQL env vars detected; running in local in-memory mode.');
     }
+
+    const server = http.createServer((req, res) => {
+        handleRequest(req, res).catch(err => {
+            console.error('[Server] Unhandled error:', err);
+            if (!res.headersSent) {
+                sendJson(res, 500, { success: false, message: 'Internal Server Error' }, {}, req);
+            }
+        });
+    });
 
     server.listen(PORT, '0.0.0.0', () => {
         console.log(`SoleStyle Web Server is running on port ${PORT} (${IS_PROD ? 'production' : 'development'})`);
     });
+    return server;
 }
 
-startServer();
+if (require.main === module) {
+    startServer();
+}
+
+module.exports = async (req, res) => {
+    try {
+        await handleRequest(req, res);
+    } catch (err) {
+        console.error('[Serverless] Unhandled error:', err);
+        if (!res.headersSent) {
+            sendJson(res, 500, { success: false, message: 'Internal Server Error' }, {}, req);
+        }
+    }
+};
+module.exports.handleRequest = handleRequest;
+module.exports.startServer = startServer;
+module.exports.uploadImageToPersistentStorage = uploadImageToPersistentStorage;

@@ -99,6 +99,12 @@
         return item ? (parseInt(item.quantity, 10) || 0) : 0;
     }
 
+    function resolveImageUrl(img) {
+        if (!img) return "/images/running.jpg";
+        if (img.startsWith("http://") || img.startsWith("https://") || img.startsWith("/") || img.startsWith("data:")) return img;
+        return "/images/" + img;
+    }
+
     // 6. Professional Toast Notification
     function showToast(title, message, imageSrc, type = "success") {
         let container = document.querySelector(".toast-container");
@@ -113,7 +119,7 @@
 
         const img = document.createElement("img");
         img.className = "toast-img";
-        img.src = imageSrc ? (imageSrc.startsWith("/") ? imageSrc : "/images/" + imageSrc) : "/images/running.jpg";
+        img.src = resolveImageUrl(imageSrc);
         img.alt = title;
         img.onerror = function() { this.src = "/images/running.jpg"; };
 
@@ -363,6 +369,7 @@
         removeItem,
         clearCart,
         syncCartUI,
+        resolveImageUrl,
         showToast
     };
 }));

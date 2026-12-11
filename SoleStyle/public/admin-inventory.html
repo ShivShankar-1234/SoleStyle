@@ -425,7 +425,7 @@ function renderInventoryTable() {
             statusBadge = '<span class="status-pill-badge badge-delivered"><span>●</span><span>In Stock</span></span>';
         }
 
-        const imgPath = p.image ? (p.image.startsWith('http') ? p.image : `images/${p.image}`) : 'images/running.jpg';
+        const imgPath = p.image ? ((p.image.startsWith('http') || p.image.startsWith('/')) ? p.image : `images/${p.image}`) : 'images/running.jpg';
 
         tr.innerHTML = `
             <td>
@@ -506,7 +506,7 @@ function openUpdateStockModal(productId) {
     document.getElementById("editStockProductMeta").textContent = `${p.brandName} • SKU: ${p.sku || 'SS-' + p.productId} • ₹${p.price}`;
     document.getElementById("newStockQuantity").value = p.stock;
 
-    const imgPath = p.image ? (p.image.startsWith('http') ? p.image : `images/${p.image}`) : 'images/running.jpg';
+    const imgPath = p.image ? ((p.image.startsWith('http') || p.image.startsWith('/')) ? p.image : `images/${p.image}`) : 'images/running.jpg';
     document.getElementById("editStockProductImg").src = imgPath;
 
     openModal("updateStockModal");
@@ -569,7 +569,7 @@ function openProductDetailsModal(productId) {
     const p = allInventory.find(item => item.productId === productId);
     if (!p) return;
 
-    const imgPath = p.image ? (p.image.startsWith('http') ? p.image : `images/${p.image}`) : 'images/running.jpg';
+    const imgPath = p.image ? ((p.image.startsWith('http') || p.image.startsWith('/')) ? p.image : `images/${p.image}`) : 'images/running.jpg';
     const sizes = Array.isArray(p.sizes) ? p.sizes.join(", ") : (p.sizes || 'Standard (UK 7-10)');
     const colors = Array.isArray(p.colors) ? p.colors.join(", ") : (p.colors || 'Multi-color');
 

@@ -170,7 +170,9 @@ function renderCart() {
 
         const img = document.createElement("img");
         img.className = "cart-item-img";
-        img.src = "/images/" + (item.image || "running.jpg");
+        img.src = (window.SoleStyleCart && window.SoleStyleCart.resolveImageUrl)
+            ? window.SoleStyleCart.resolveImageUrl(item.image)
+            : ((item.image && (item.image.startsWith("http") || item.image.startsWith("/"))) ? item.image : "/images/" + (item.image || "running.jpg"));
         img.alt = item.productName || "Shoe";
         img.onerror = function() { this.src = "/images/running.jpg"; };
 
