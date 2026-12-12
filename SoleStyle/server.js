@@ -732,7 +732,37 @@ function sendJson(res, statusCode, data, headers = {}, req = null) {
     res.end(JSON.stringify(data));
 }
 
+function parseStringBody(body, contentType) {
+    try {
+        if (contentType && contentType.includes('application/json')) {
+            return JSON.parse(body || '{}');
+        }
+        const parsed = {};
+        const params = new URLSearchParams(body || '');
+        for (const [key, value] of params.entries()) {
+            parsed[key] = value;
+        }
+        return parsed;
+    } catch (e) {
+        return {};
+    }
+}
+
 function parseBody(req) {
+    if (req.body !== undefined && req.body !== null) {
+        if (Buffer.isBuffer(req.body)) {
+            return Promise.resolve(parseStringBody(req.body.toString('utf8'), req.headers['content-type'] || ''));
+        }
+        if (typeof req.body === 'string') {
+            return Promise.resolve(parseStringBody(req.body, req.headers['content-type'] || ''));
+        }
+        if (typeof req.body === 'object') {
+            return Promise.resolve(req.body);
+        }
+    }
+    if (req.readableEnded) {
+        return Promise.resolve({});
+    }
     return new Promise((resolve, reject) => {
         const chunks = [];
         let size = 0;
@@ -741,24 +771,32 @@ function parseBody(req) {
             if (size <= 5 * 1024 * 1024) chunks.push(chunk);
         });
         req.on('end', () => {
-            try {
-                const body = Buffer.concat(chunks).toString('utf8');
-                if (req.headers['content-type'] && req.headers['content-type'].includes('application/json')) {
-                    resolve(JSON.parse(body || '{}'));
-                } else {
-                    const parsed = {};
-                    const params = new URLSearchParams(body);
-                    for (const [key, value] of params.entries()) {
-                        parsed[key] = value;
-                    }
-                    resolve(parsed);
-                }
-            } catch (e) {
-                resolve({});
-            }
+            const body = Buffer.concat(chunks).toString('utf8');
+            resolve(parseStringBody(body, req.headers['content-type'] || ''));
         });
         req.on('error', err => reject(err));
     });
+}
+
+function extractMultipartImageFromBuffer(buf, boundary) {
+    const boundaryBuf = Buffer.from(boundary);
+    const start = buf.indexOf(boundaryBuf);
+    if (start === -1) throw new Error('No multipart payload found');
+    const headerStart = start + boundaryBuf.length + 2;
+    const headerEnd = buf.indexOf(Buffer.from('\r\n\r\n'), headerStart);
+    if (headerEnd === -1) throw new Error('Malformed multipart headers');
+    const headersText = buf.slice(headerStart, headerEnd).toString('utf8');
+    const filenameMatch = headersText.match(/filename="([^"]+)"/i);
+    const origName = filenameMatch ? path.basename(filenameMatch[1]) : 'upload.jpg';
+    const ext = path.extname(origName).toLowerCase();
+    if (!['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) {
+        throw new Error('Only JPG, JPEG, PNG, and WebP images are supported');
+    }
+    const dataStart = headerEnd + 4;
+    const nextBoundary = buf.indexOf(Buffer.from('\r\n' + boundary), dataStart);
+    if (nextBoundary === -1) throw new Error('Malformed multipart body');
+    const fileBuffer = buf.slice(dataStart, nextBoundary);
+    return { ext, fileBuffer };
 }
 
 function parseMultipartImage(req) {
@@ -767,9 +805,20 @@ function parseMultipartImage(req) {
         const match = contentType.match(/boundary=(?:"([^"]+)"|([^;]+))/i);
         if (!match) return reject(new Error('Invalid multipart boundary'));
         const boundary = '--' + (match[1] || match[2]);
+        const MAX_BYTES = 5 * 1024 * 1024;
+        if (Buffer.isBuffer(req.body)) {
+            if (req.body.length > MAX_BYTES) return reject(new Error('Image exceeds 5MB limit'));
+            try {
+                return resolve(extractMultipartImageFromBuffer(req.body, boundary));
+            } catch (err) {
+                return reject(err);
+            }
+        }
+        if (req.readableEnded) {
+            return reject(new Error('No multipart payload found'));
+        }
         const chunks = [];
         let size = 0;
-        const MAX_BYTES = 5 * 1024 * 1024;
         req.on('data', chunk => {
             size += chunk.length;
             if (size > MAX_BYTES) {
@@ -781,25 +830,7 @@ function parseMultipartImage(req) {
         });
         req.on('end', () => {
             try {
-                const buf = Buffer.concat(chunks);
-                const boundaryBuf = Buffer.from(boundary);
-                const start = buf.indexOf(boundaryBuf);
-                if (start === -1) return reject(new Error('No multipart payload found'));
-                const headerStart = start + boundaryBuf.length + 2;
-                const headerEnd = buf.indexOf(Buffer.from('\r\n\r\n'), headerStart);
-                if (headerEnd === -1) return reject(new Error('Malformed multipart headers'));
-                const headersText = buf.slice(headerStart, headerEnd).toString('utf8');
-                const filenameMatch = headersText.match(/filename="([^"]+)"/i);
-                const origName = filenameMatch ? path.basename(filenameMatch[1]) : 'upload.jpg';
-                const ext = path.extname(origName).toLowerCase();
-                if (!['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) {
-                    return reject(new Error('Only JPG, JPEG, PNG, and WebP images are supported'));
-                }
-                const dataStart = headerEnd + 4;
-                const nextBoundary = buf.indexOf(Buffer.from('\r\n' + boundary), dataStart);
-                if (nextBoundary === -1) return reject(new Error('Malformed multipart body'));
-                const fileBuffer = buf.slice(dataStart, nextBoundary);
-                resolve({ ext, fileBuffer });
+                resolve(extractMultipartImageFromBuffer(Buffer.concat(chunks), boundary));
             } catch (err) {
                 reject(err);
             }
