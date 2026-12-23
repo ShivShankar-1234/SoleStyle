@@ -348,6 +348,48 @@
             syncCartUI();
         }
 
+        // Shared Mobile Navigation Drawer Toggle (Index & Cart headers)
+        function initMobileNav() {
+            const menuBtn = document.getElementById("mobileMenuBtn");
+            const closeBtn = document.getElementById("mobileNavCloseBtn");
+            const backdrop = document.getElementById("mobileNavBackdrop");
+            const nav = document.getElementById("primaryNav") || document.querySelector("header nav");
+            if (!menuBtn || !nav) return;
+
+            function closeDrawer() {
+                nav.classList.remove("mobile-open");
+                if (backdrop) backdrop.classList.remove("active");
+                document.body.classList.remove("mobile-nav-lock");
+                menuBtn.setAttribute("aria-expanded", "false");
+            }
+
+            function openDrawer() {
+                nav.classList.add("mobile-open");
+                if (backdrop) backdrop.classList.add("active");
+                document.body.classList.add("mobile-nav-lock");
+                menuBtn.setAttribute("aria-expanded", "true");
+            }
+
+            menuBtn.addEventListener("click", function () {
+                if (nav.classList.contains("mobile-open")) closeDrawer();
+                else openDrawer();
+            });
+            if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+            if (backdrop) backdrop.addEventListener("click", closeDrawer);
+            nav.addEventListener("click", function (e) {
+                if (e.target && e.target.closest("a")) closeDrawer();
+            });
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && nav.classList.contains("mobile-open")) closeDrawer();
+            });
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initMobileNav);
+        } else {
+            initMobileNav();
+        }
+
         window.addEventListener("soleStyleCartUpdated", function () {
             updateAllBadges();
         });

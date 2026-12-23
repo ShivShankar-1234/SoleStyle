@@ -79,7 +79,30 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
             font-size: 13.5px;
+        }
+
+        @media (max-width: 540px) {
+            body {
+                padding: 18px 12px;
+            }
+            .history-header {
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-bottom: 18px;
+            }
+            .history-header h1 {
+                font-size: 20px;
+            }
+            .order-card-box {
+                padding: 16px 14px;
+            }
+            .order-top-bar {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
         }
     </style>
 </head>
@@ -165,7 +188,7 @@ async function loadCustomerOrders() {
                     ${itemsHTML}
                 </div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #f1f5f9; font-size: 13.5px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid #f1f5f9; font-size: 13.5px;">
                     <div>
                         <span style="color: #64748b;">Payment:</span>
                         <strong>${o.paymentMethod || 'Cash on Delivery'}</strong>

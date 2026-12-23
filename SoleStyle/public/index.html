@@ -10,9 +10,21 @@
 
 <!-- Header Navigation -->
 <header>
+    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
     <a href="index.html" class="logo">Sole<span>Style.</span></a>
 
-    <nav>
+    <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
+
+    <nav id="primaryNav" aria-label="Main Navigation">
+        <div class="mobile-nav-header">
+            <a href="index.html" class="logo">Sole<span>Style.</span></a>
+            <button type="button" class="mobile-nav-close" id="mobileNavCloseBtn" aria-label="Close navigation menu">&times;</button>
+        </div>
         <a href="index.html" class="active">Home</a>
         <a href="#products" class="category-filter" data-category="Men">Men</a>
         <a href="#products" class="category-filter" data-category="Women">Women</a>

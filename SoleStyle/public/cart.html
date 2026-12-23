@@ -10,17 +10,30 @@
 
 <!-- Header Navigation -->
 <header>
+    <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
     <a href="index.html" class="logo">Sole<span>Style.</span></a>
 
-    <nav>
+    <div class="mobile-nav-backdrop" id="mobileNavBackdrop"></div>
+
+    <nav id="primaryNav" aria-label="Main Navigation">
+        <div class="mobile-nav-header">
+            <a href="index.html" class="logo">Sole<span>Style.</span></a>
+            <button type="button" class="mobile-nav-close" id="mobileNavCloseBtn" aria-label="Close navigation menu">&times;</button>
+        </div>
         <a href="index.html">Home</a>
         <a href="index.html#products">Shoes</a>
         <a href="track-order.html">Track Order</a>
         <a href="order-history.html">Order History</a>
+        <a href="index.html#products" class="mobile-only-nav-link">← Continue Shopping</a>
     </nav>
 
     <div class="header-right" style="display: flex; align-items: center; gap: 12px;">
-        <a href="index.html#products" class="nav-icon-btn">
+        <a href="index.html#products" class="nav-icon-btn hide-on-mobile">
             <span>← Continue Shopping</span>
         </a>
         <button class="cart-btn" onclick="window.location.href='cart.html'" id="cartButton">
@@ -198,11 +211,9 @@ function renderCart() {
         info.appendChild(meta);
         info.appendChild(priceEl);
 
-        // Quantity Stepper
+        // Quantity Stepper & Controls
         const qtyWrap = document.createElement("div");
-        qtyWrap.style.display = "flex";
-        qtyWrap.style.alignItems = "center";
-        qtyWrap.style.gap = "14px";
+        qtyWrap.className = "cart-item-controls";
 
         const stepper = document.createElement("div");
         stepper.className = "quantity-stepper";
@@ -249,10 +260,7 @@ function renderCart() {
 
         // Line Item Total
         const lineTotalEl = document.createElement("div");
-        lineTotalEl.style.fontWeight = "800";
-        lineTotalEl.style.fontSize = "16px";
-        lineTotalEl.style.minWidth = "90px";
-        lineTotalEl.style.textAlign = "right";
+        lineTotalEl.className = "cart-line-total";
         lineTotalEl.textContent = `₹${lineTotal.toLocaleString()}`;
 
         // Remove Button
